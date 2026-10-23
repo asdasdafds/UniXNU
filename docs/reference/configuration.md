@@ -198,6 +198,7 @@ Types are `s` for string, `x` for hex cells, `i` for decimal cells, `u` for unsi
 | `owned_memory_outside_ranges` | integer | Size of the table in which DarwinBoot lists the free memory outside the window. A kernel with `window-outside-memory-adoption.patch` adopts it as VM memory, one probed page at a time; `memory-outside=0` leaves it alone |
 | `owned_memory_outside_reserved` | array of strings | `"BASE:SIZE"` parts of that memory the kernel must not adopt: memory a board driver uses at a fixed address |
 | `root_match_volume_uuid` | string | Root volume UUID |
+| `boot_manifest_hash` | string | 96 hex characters for `/chosen/boot-manifest-hash`, passed to the ADT tool as `--boot-manifest-hash`. mount(8) phase 1 exits with 66 without it |
 | `cpu_regs` | string | CPU MPIDR values, comma separated |
 | `psci_method` | string | `smc` or `hvc` |
 | `packed_data_ramdisk` | boolean | Use the packed Data format |
