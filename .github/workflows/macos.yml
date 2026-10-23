@@ -24,6 +24,13 @@ on:
           - kernel userdata
           - kernel userdata payload
         default: kernel
+      runner:
+        description: Hosted runner (macos-26 is arm64; macos-26-intel is x64, the same image line and Xcode, for when the arm64 pool has no capacity)
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
       xcode:
         description: Xcode version of the macos-26 image (/Applications/Xcode_<version>.app)
         required: true
@@ -79,7 +86,9 @@ jobs:
   build:
     # Pinned: macos-latest moves between images (macos-15 had an Xcode whose clang rejects the warning options the
     # build passes with -Werror). macos-26 is arm64 and carries the Xcode 26 line the build is developed with.
-    runs-on: macos-26
+    # Fork addition (rootstockos): macos-26-intel when GitHub cannot acquire an arm64 runner (2026-10-26: every attempt
+    # cancelled after 15 min with "not acquired by Runner of type hosted", a capacity shortage).
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 360
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ inputs.xcode }}.app/Contents/Developer
@@ -201,6 +210,32 @@ jobs:
             fi
           fi
 
+      # Fork addition (rootstockos): keep XNU's patched open-source tree and its objects between runs, so a run
+      # recompiles only what changed (the build script's stamp files drop the objects an option change affects).
+      # Keyed by the XNU patches and build script: a run restores the newest cache with the same patches, a patch change
+      # starts over. Nothing derived from Apple binaries is cached (no IPSW, kernelcache, prelinked kernel or archives).
+      # The tree holds host tools XNU's build compiles for the runner's CPU (SETUP/replacecontents and others), so an x64
+      # runner keeps its own entries; arm64's keys are unchanged.
+      - name: Restore the XNU build tree
+        id: xnu-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            out/*/tree/.cache/xnu-work
+            out/*/*/*/tree/.cache/xnu-work
+            out/*/tree/.cache/fakeroot
+            out/*/*/*/tree/.cache/fakeroot
+            out/*/tree/.cache/sources
+            out/*/*/*/tree/.cache/sources
+            out/*/tree/build/xnu
+            out/*/*/*/tree/build/xnu
+            out/*/tree/build/availability
+            out/*/*/*/tree/build/availability
+            out/*/*/*/xnu-inputs.json
+          key: xnu-tree-v1-${{ runner.arch == 'X64' && 'x64-' || '' }}${{ hashFiles('patches/xnu/**', 'kits/NativePrelink/patches/**', 'scripts/build-xnu-4k-baseline.sh', 'scripts/prepare-xnu-source.py', 'feeds.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            xnu-tree-v1-${{ runner.arch == 'X64' && 'x64-' || '' }}${{ hashFiles('patches/xnu/**', 'kits/NativePrelink/patches/**', 'scripts/build-xnu-4k-baseline.sh', 'scripts/prepare-xnu-source.py', 'feeds.toml') }}-
+
       - name: Run pre-build steps
         if: inputs.pre_build != ''
         env:
@@ -305,8 +340,16 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          mkdir -p "$RUNNER_TEMP/encrypted"
-          tar -czf - "out/$BOARD/kernel" \
+          mkdir -p "$RUNNER_TEMP/encrypted" "$RUNNER_TEMP/kernel/out/$BOARD"
+          # Format 1 builds in out/<board>/kernel, format 2 in out/<board>/<os_profile>/<config>/kernel; the archive always
+          # holds out/<board>/kernel.
+          kernel=
+          for candidate in out/"$BOARD"/kernel/kernel.macho out/"$BOARD"/*/*/kernel/kernel.macho; do
+            if [ -f "$candidate" ]; then kernel=$candidate; break; fi
+          done
+          if [ -z "$kernel" ]; then echo "No kernel.macho under out/$BOARD"; exit 1; fi
+          cp -a "$(dirname "$kernel")" "$RUNNER_TEMP/kernel/out/$BOARD/kernel"
+          tar -C "$RUNNER_TEMP/kernel" -czf - "out/$BOARD/kernel" \
             | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_PASSPHRASE \
               -out "$RUNNER_TEMP/encrypted/unixnu-kernel.tar.gz.enc"
           echo "present=true" >> "$GITHUB_OUTPUT"
@@ -338,8 +381,27 @@ jobs:
             echo "| payload | ${PAYLOAD:-skipped} |"
             echo
             echo "This workflow only checks that the build works. It publishes text logs (7 days) and no images."
-            xcodebuild -version | head -n 1
+            # Not "| head -n 1": with the runner's pipefail, xcodebuild's SIGPIPE fails the step and so the whole run.
+            xcodebuild -version | sed -n 1p
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the XNU build tree
+        if: always() && steps.xnu-cache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            out/*/tree/.cache/xnu-work
+            out/*/*/*/tree/.cache/xnu-work
+            out/*/tree/.cache/fakeroot
+            out/*/*/*/tree/.cache/fakeroot
+            out/*/tree/.cache/sources
+            out/*/*/*/tree/.cache/sources
+            out/*/tree/build/xnu
+            out/*/*/*/tree/build/xnu
+            out/*/tree/build/availability
+            out/*/*/*/tree/build/availability
+            out/*/*/*/xnu-inputs.json
+          key: xnu-tree-v1-${{ runner.arch == 'X64' && 'x64-' || '' }}${{ hashFiles('patches/xnu/**', 'kits/NativePrelink/patches/**', 'scripts/build-xnu-4k-baseline.sh', 'scripts/prepare-xnu-source.py', 'feeds.toml') }}-${{ github.run_id }}
 
       - name: Remove proprietary inputs
         if: always()
