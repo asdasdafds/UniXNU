@@ -48,6 +48,9 @@ PATCHES = [ROOT / 'drivers/AdrenoMetal/bridge/patches' / name for name in [
     '0014-runtime-m65-compact-descriptor-pool-and-slabs.patch',
     '0096-consumer-worker-start.patch',
 ]]
+# asteroids: the Adreno 810 has no IO coherence, so Turnip offers no host-cached coherent memory type and the runtime floor
+# refused the device; Shared storage takes host-visible coherent memory there instead.
+PATCHES += [ROOT / 'patches/metal2vulkan/0101-asteroids-shared-memory-uncached-fallback.patch']
 
 
 def git_tree(*steps):
