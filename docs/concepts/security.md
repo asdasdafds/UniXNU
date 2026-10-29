@@ -110,7 +110,7 @@ installs over USB, launches and stays installed across reboots. See
 
 ## GPU client grant
 
-Adreno740 publishes `NativeSandboxGrantProcess` on its accelerator service. The patch `zzw-native-adreno-sandbox-grant` compares the opening process name with that property. The named process opens the user client past `mac_iokit_check_open_service` and `mac_iokit_check_open`. The render server is the named process.
+Adreno740 publishes `NativeSandboxGrantProcess` on its accelerator service. The patch `zzw-native-adreno-sandbox-grant` compares the opening process name with that property. The named process opens the user client past `mac_iokit_check_open_service` and `mac_iokit_check_open`. The render server is the named process. The entry `*` names every process, for boards that give each Metal process its own GPU connection.
 
 ## Verified root
 
