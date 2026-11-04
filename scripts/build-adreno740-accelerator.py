@@ -4,6 +4,7 @@ IOAcceleratorES imports, as a "late" archive: its static initializer is removed 
 probe runs it after the original IOGPUFamily kext has loaded. Same binding recipe as build-native-accelerator-abi.py (exact
 original constructor, destructor and metaclass addresses from build/gpu-analysis/ioaccelerator-base-abi.json)."""
 import hashlib
+import os
 import json
 import os
 from pathlib import Path
@@ -42,10 +43,16 @@ BUILD = os.environ.get('UNIXNU_IPSW_BUILD') or '24A446'
 if os.environ.get('UNIXNU_XNU_TARGET') != 'macosx':
     BUILD = '24A446'
 BASE = 'IOAccelerator' if BUILD == '26C5035r' else 'IOAcceleratorES'
-plan_path = ROOT / (f'build/gpu-analysis/ioaccelerator-base-abi-{BUILD}.json' if FILESET else 'build/gpu-analysis/ioaccelerator-base-abi.json')
+# Another device's kernelcache of the same build has its own addresses: a plan recorded for the IPSW's device class
+# (ioaccelerator-base-abi-24A446-d48ap.json for iPhone17,4) is used where one exists.
+DEVICE_CLASS = os.environ.get('UNIXNU_IPSW_DEVICE_CLASS', '')
+STEM = f'ioaccelerator-base-abi-{BUILD}' if FILESET else 'ioaccelerator-base-abi'
+if FILESET and DEVICE_CLASS and (ROOT / f'scripts/data/{STEM}-{DEVICE_CLASS}.json').exists():
+    STEM += '-' + DEVICE_CLASS
+plan_path = ROOT / f'build/gpu-analysis/{STEM}.json'
 # The audit of the original base class needs the hardware-observed parent evidence of the audited kernel; its recorded result
 # ships with the scripts and seeds a fresh tree.
-recorded = ROOT / (f'scripts/data/ioaccelerator-base-abi-{BUILD}.json' if FILESET else 'scripts/data/ioaccelerator-base-abi.json')
+recorded = ROOT / f'scripts/data/{STEM}.json'
 if not plan_path.exists() and recorded.exists():
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_bytes(recorded.read_bytes())
