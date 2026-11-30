@@ -269,7 +269,7 @@ def attach_cached(ctx, modules):
             continue
         path = directory / module.source.get('path', '')
         if path.exists():
-            module.path, module.commit = path, current
+            module.path, module.commit = _component_root(module, path), current
 
 
 def resolve_soc(ctx, name, allow_fetch):
@@ -349,5 +349,19 @@ def _attach(members, directory, commit, commits):
         module.path = directory / subpath if subpath else directory
         if not module.path.exists():
             raise Error(f'{module.source["git"]} at {commit[:12]} has no {subpath}')
+        module.path = _component_root(module, module.path)
         module.commit = commit
         commits[module.name] = commit
+
+
+def _component_root(module, path):
+    """A catalog component fetched as a whole repository whose catalog path holds its sources (UniXNU-sm8550-common has the
+    Sm8550Platform kit in kits/Sm8550Platform) is attached at that path; a SoC profile selects the same folder for its own board."""
+    spec = getattr(module, 'spec', None) or {}
+    names = spec.get('source_files', [])
+    if not names or module.source.get('path') or all((path / name).is_file() for name in names):
+        return path
+    inner = path / spec.get('path', '')
+    if spec.get('path') and all((inner / name).is_file() for name in names):
+        return inner
+    return path
