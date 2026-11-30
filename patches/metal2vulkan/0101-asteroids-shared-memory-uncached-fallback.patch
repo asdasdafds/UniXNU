@@ -1,0 +1,31 @@
+diff --git a/crates/metal2vulkan-runtime/src/floor.rs b/crates/metal2vulkan-runtime/src/floor.rs
+index 66c8ab9..9652287 100644
+--- a/crates/metal2vulkan-runtime/src/floor.rs
++++ b/crates/metal2vulkan-runtime/src/floor.rs
+@@ -301,6 +301,11 @@ pub(crate) const SHARED_MEMORY: vk::MemoryPropertyFlags = vk::MemoryPropertyFlag
+         | vk::MemoryPropertyFlags::HOST_CACHED.as_raw(),
+ );
+ 
++/// The flags Shared storage falls back to on a device without a host-cached coherent type.
++pub(crate) const SHARED_MEMORY_UNCACHED: vk::MemoryPropertyFlags = vk::MemoryPropertyFlags::from_raw(
++    vk::MemoryPropertyFlags::HOST_VISIBLE.as_raw() | vk::MemoryPropertyFlags::HOST_COHERENT.as_raw(),
++);
++
+ /// The flags of the memory type the parameter ring lives in: memory the GPU reads at its own speed
+ /// and the host writes without a flush.
+ pub(crate) const RING_MEMORY: vk::MemoryPropertyFlags = vk::MemoryPropertyFlags::from_raw(
+@@ -1548,9 +1553,13 @@ pub(crate) fn choose(
+             .find(|(index, kind)| usable & (1 << index) != 0 && kind.property_flags.contains(flags))
+             .map(|(index, _)| index)
+     };
++    // A device whose GPU does not snoop the CPU's caches (UniXNU asteroids: the Adreno 810 without IO coherence) has no
++    // host-cached coherent type: Shared storage then lives in host-visible coherent memory the CPU does not cache, slower for
++    // host reads but correct, as the runtime placed it before this floor.
++    let shared = first(SHARED_MEMORY).or_else(|| first(SHARED_MEMORY_UNCACHED));
+     match (
+         first(PRIVATE_MEMORY),
+-        first(SHARED_MEMORY),
++        shared,
+         first(RING_MEMORY),
+     ) {
+         (Some(private), Some(shared), Some(ring)) => Ok(MemoryTypes {
