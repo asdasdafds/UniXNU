@@ -1,9 +1,9 @@
 diff --git a/src/freedreno/vulkan/tu_knl_darwin.cc b/src/freedreno/vulkan/tu_knl_darwin.cc
-index f5de114..1168cdd 100644
+index 7a1cf06..d0e8da2 100644
 --- a/src/freedreno/vulkan/tu_knl_darwin.cc
 +++ b/src/freedreno/vulkan/tu_knl_darwin.cc
-@@ -570,6 +570,33 @@ darwin_free_iova(struct tu_device *dev, uint64_t iova, uint64_t size)
-    mtx_unlock(&dev->vma_mutex);
+@@ -728,6 +728,33 @@ darwin_free_iova(struct tu_device *dev, uint64_t iova, uint64_t size)
+    pthread_mutex_unlock(&darwin_process_va_lock);
  }
  
 +/* asteroids: the first failed BO allocation or map of this process as one line of SetMetadata text without an object: the driver copies any
@@ -19,11 +19,11 @@ index f5de114..1168cdd 100644
 +      return;
 +   struct darwin_retire_state *retire = (struct darwin_retire_state *)dev->darwin_retire;
 +   uint64_t used = 0, largest = 0;
-+   mtx_lock(&dev->vma_mutex);
-+   used = retire->va.used;
-+   for (struct rb_node *x = retire->va.size.root; x; x = x->right)   /* the right subtree holds the larger holes */
++   pthread_mutex_lock(&darwin_process_va_lock);   /* the process's one GPU address allocator (darwin_process_va) */
++   used = darwin_process_va.used;
++   for (struct rb_node *x = darwin_process_va.size.root; x; x = x->right)   /* the right subtree holds the larger holes */
 +      largest = rb_node_data(struct darwin_va_hole, x, by_size)->size;
-+   mtx_unlock(&dev->vma_mutex);
++   pthread_mutex_unlock(&darwin_process_va_lock);
 +   NativeAdrenoAbiMetadata req = {};
 +   req.reserved = 0x4641494cu;   /* 'FAIL': no handler, so only the report line keeps it */
 +   int len = snprintf(req.text, sizeof(req.text), "AF %c s%llu f%x k%x u%llu h%llu c%llu %.12s", step, (unsigned long long)(size >> 10),
@@ -36,19 +36,31 @@ index f5de114..1168cdd 100644
  /* Hands the CPU lease, the kernel allocation and the GPU range of a BO back. VK_NOT_READY: the kernel still holds it (retry later);
   * anything else is final (an unexpected kernel status loses the device). Called under retire->lock. */
  static VkResult
-@@ -830,8 +857,10 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
- {
-    MESA_TRACE_FUNC();
-    VkResult collected = darwin_collect_retired(dev);
--   if (collected != VK_SUCCESS)
-+   if (collected != VK_SUCCESS) {
-+      darwin_note_failure(dev, 'r', size, flags, (uint32_t)collected);
-       return collected;
-+   }
- 
-    struct darwin_retire_state *retire = (struct darwin_retire_state *)dev->darwin_retire;
-    /* TU_DARWIN_BO_CACHE=0 turns the cache off (the host checks of the release paths need every free to reach the kernel). */
-@@ -876,8 +905,10 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
+@@ -1102,8 +1129,10 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
+    bool reused = false;
+    if (!cacheable) {
+       VkResult collected = darwin_collect_retired(dev);
+-      if (collected != VK_SUCCESS)
++      if (collected != VK_SUCCESS) {
++         darwin_note_failure(dev, 'r', size, flags, (uint32_t)collected);
+          return collected;
++      }
+    } else {
+       struct darwin_cached_bo hit;
+       /* The retired BOs are swept (a kernel call for each fence and each release, under the lock every allocating thread
+@@ -1123,8 +1152,10 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
+          }
+       }
+       pthread_mutex_unlock(&retire->lock);
+-      if (swept != VK_SUCCESS)
++      if (swept != VK_SUCCESS) {
++         darwin_note_failure(dev, 'r', size, flags, (uint32_t)swept);
+          return swept;
++      }
+       if (reused) {
+          handle = hit.handle;
+          alloc_size = hit.size;
+@@ -1151,8 +1182,10 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
           if (any)
              continue;
        }
@@ -58,9 +70,9 @@ index f5de114..1168cdd 100644
           return result;
 +      }
  
-       NativeAdrenoAbiBoAlloc alloc = {.bytes = alloc_size, .align_log2 = 12, .contiguous = 0};
-       NativeAdrenoAbiBoAllocReply reply = {};
-@@ -893,6 +924,7 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
+       if (dev->phase1_obs)
+          __atomic_fetch_add(&tu_darwin_bo_obs_counters[0], 1, __ATOMIC_RELAXED);
+@@ -1170,6 +1203,7 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
              if (any)
                 continue;
           }
@@ -68,7 +80,7 @@ index f5de114..1168cdd 100644
           return vk_errorf(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY, "BoAlloc failed: 0x%x", kr);
        }
  
-@@ -906,6 +938,7 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
+@@ -1183,6 +1217,7 @@ darwin_bo_init(struct tu_device *dev, struct vk_object_base *base,
        NativeAdrenoAbiBoMapReply mapped = {};
        kr = dw_call(NativeAdrenoMethodBoMap, &map, sizeof(map), &mapped, sizeof(mapped));
        if (kr != KERN_SUCCESS) {
@@ -76,7 +88,7 @@ index f5de114..1168cdd 100644
           return darwin_map_failure(dev, reply.handle, iova, alloc_size, kr, !lazy_vma);
        }
        handle = reply.handle;
-@@ -964,8 +997,10 @@ darwin_bo_init_host(struct tu_device *dev, struct tu_bo **out_bo, void *pointer,
+@@ -1253,8 +1288,10 @@ darwin_bo_init_host(struct tu_device *dev, struct tu_bo **out_bo, void *pointer,
        return collected;
     uint64_t iova;
     VkResult result = darwin_allocate_iova(dev, size, 0, TU_BO_ALLOC_NO_FLAGS, &iova);
@@ -88,7 +100,7 @@ index f5de114..1168cdd 100644
  
     NativeAdrenoAbiBoImport import = {.address = (uint64_t)(uintptr_t)pointer, .bytes = size};
     NativeAdrenoAbiBoAllocReply reply = {};
-@@ -1022,8 +1057,10 @@ darwin_bo_map(struct tu_device *dev, struct tu_bo *bo, void *placed_addr)
+@@ -1311,8 +1348,10 @@ darwin_bo_map(struct tu_device *dev, struct tu_bo *bo, void *placed_addr)
     NativeAdrenoAbiBoCpuMap req = {.handle = bo->darwin_handle};
     NativeAdrenoAbiBoCpuMapReply reply = {};
     kern_return_t kr = dw_call(NativeAdrenoMethodBoCpuMap, &req, sizeof(req), &reply, sizeof(reply));
@@ -100,7 +112,7 @@ index f5de114..1168cdd 100644
  
     mach_vm_address_t address = (mach_vm_address_t)(uintptr_t)placed_addr;
     mach_vm_size_t length = 0;
-@@ -1038,6 +1075,7 @@ darwin_bo_map(struct tu_device *dev, struct tu_bo *bo, void *placed_addr)
+@@ -1327,6 +1366,7 @@ darwin_bo_map(struct tu_device *dev, struct tu_bo *bo, void *placed_addr)
     if (kr != KERN_SUCCESS || !address || length < bo->size) {
        NativeAdrenoAbiBoCpuUnmap undo = {.handle = bo->darwin_handle, .token = reply.token};
        dw_call(NativeAdrenoMethodBoCpuUnmap, &undo, sizeof(undo), NULL, 0);
