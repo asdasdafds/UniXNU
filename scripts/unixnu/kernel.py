@@ -290,7 +290,10 @@ def build(ctx, modules):
         run(['python3', ctx.tree / 'scripts/prepare-storage-headers.py'], cwd=ctx.tree, env=env,
             log_file=ctx.logs / 'storage-headers.log')
     config = ctx.need_config()
-    adreno_abi = adreno_abi_sha256(ctx) if config.get('XNU_NATIVE_ADRENO') and config.get('XNU_BUILD_ARCHIVES') else None
+    # The kernel carries Adreno740 when XNU links its archive (XNU_NATIVE_ADRENO) or when a board compiles the selected component into
+    # its own archive (asteroids: the display archive); either way the GPU add-on must match the same ABI header.
+    links_adreno = config.get('XNU_NATIVE_ADRENO') or any(spec['id'] == 'Adreno740' for spec in getattr(ctx, 'component_specs', []))
+    adreno_abi = adreno_abi_sha256(ctx) if links_adreno and config.get('XNU_BUILD_ARCHIVES') else None
     build_archives(ctx, env)
     run(['bash', script], cwd=ctx.tree, env=env, log_file=ctx.logs / 'kernel.log')
     if adreno_abi and adreno_abi != adreno_abi_sha256(ctx):
