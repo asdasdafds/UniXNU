@@ -27,6 +27,8 @@ configuration and the patch series: the Darwin 26 system calls and kernel
 interfaces, the macOS machine options, the Data firmlinks, the VM and Hardware
 volumes on Data, and the application cryptex mount.
 
+Signed-text fixups retain their original bytes for verification. Code-signing checks use a bounded snapshot; APFS compressed-block checks use a private copy while resident executable pages keep the configured instructions.
+
 ## 1. Check the host and inputs {#inputs}
 
 A macOS build runs on a Mac with Xcode. In addition to the
@@ -39,7 +41,7 @@ A macOS build runs on a Mac with Xcode. In addition to the
 | Kernelcache | Extracted from the IPSW and checked against `kernelcache_sha256` |
 | Trust caches | `[payload.runtime] trust_components` names the IPSW members that go into the owner trust bundle |
 | Data seed | Made once as root from the system volume, see [step 4](#data-seed) |
-| Root access | `sudo` for the Data seed |
+| Root access | `sudo` for the Data seed; noninteractive `sudo` for read-only Metal-library enumeration |
 
 ## 2. Add the macOS values to the device repository {#device}
 
@@ -136,20 +138,70 @@ seed's volume UUID:
 ./unixnu build kernel payload --os macos-27
 ```
 
-Without a seed the command stops before compiling and prints:
+Without a seed the command stops before compiling and prints the seed creation
+command, including the OS image, output path and `data_gib`.
+
+### Create an account and skip Setup {#account}
+
+Run from the UniXNU checkout with the paths and size printed by the build.
+Prompt for a short login name, display name and hidden password:
 
 ```sh
-sudo python3 <tree>/scripts/make-macos-data-seed.py <OS image> <output>/runtime/data.dbr --gib <data_gib>
+sudo python3 scripts/make-macos-data-seed.py \
+  "<OS image>" "<output>/runtime/data.dbr" --gib "<data_gib>" \
+  --skip-setup --interactive-user --auto-login
 ```
 
-Run it, then repeat the build. The script copies
-`/System/Library/Templates/Data` of the system volume with its file owners.
-Optional arguments:
+The script creates a local administrator and its home, preserves template
+owners, and skips both initial and first-login Setup. The output seed must be
+new.
+
+The prompts use `admin` and `Admin` as defaults. `sudo` authenticates the build
+host account; the interactive password is assigned to the new macOS administrator.
+
+For automation, replace `--interactive-user` with `--user NAME:PASSWORD` and
+`--real-name NAME`, or read credentials from a private JSON file:
+
+```sh
+sudo -v
+sudo -n python3 scripts/make-macos-data-seed.py \
+  "<OS image>" "<output>/runtime/data.dbr" --gib "<data_gib>" \
+  --skip-setup --user-stdin --auto-login < account.json
+```
+
+`account.json` contains `name`, `password` and an optional `real_name` string.
+`--real-name` overrides the JSON display name. Supplied credentials do not open
+an account input prompt.
+
+Build and pack using that seed:
+
+```sh
+./unixnu build kernel payload --os macos-27 \
+  --data-ramdisk "<output>/runtime/data.dbr"
+./unixnu bootimg --os macos-27 \
+  --data-ramdisk "<output>/runtime/data.dbr"
+```
+
+After flashing fresh userdata on sheng, select **Initialize macOS Data and boot**
+and confirm **Initialize Data and boot**. This erases macOS Data and initializes
+its persistent store from the seed. Use **Boot** on subsequent starts to retain
+Data. The account and Setup settings come from the seed; `--skip-setup` is a seed
+creation option.
+
+The sheng macOS desktop profile builds its BootShim, board firmware and DarwinBoot from the selected sources. Its 256 MiB logical payload uses chunk compression and fits the 193 MiB boot-image limit. The menu selects **Boot** after one second. `autoreset=7200` and `uefi-watchdog=1` provide the firmware return timer; `diag-export=7140` retains the boot log before the deadline. Shader Cache is installed in Applications and shows compilation progress.
+
+On manual desktop boots, a change in the GPU plugin build refreshes the system and user icon stores.
+
+Seed creation options:
 
 | Argument | Effect |
 | --- | --- |
 | `--skip-setup` | Marks Setup Assistant done |
 | `--user NAME:PASSWORD` | Adds a local administrator and its home |
+| `--real-name NAME` | Sets the displayed administrator name; the short account name and `/Users/NAME` remain unchanged |
+| `--user-stdin` | Reads `name`, `password` and optional `real_name` from a JSON object on standard input |
+| `--interactive-user` | Prompts for the account name, display name and password |
+| `--auto-login` | Logs the selected account in at boot. For unattended tests |
 | `--keyboard-type PRODUCT-VENDOR-COUNTRY=TYPE` | Records a keyboard layout type, so Keyboard Setup Assistant does not ask |
 | `--volume-uuid UUID` | Gives the Data volume a fixed UUID, so a new seed replaces an older one without a kernel build |
 
@@ -174,6 +226,29 @@ The packaging script runs the same steps except userdata:
 ```sh
 scripts/package.sh --os macos-27 --uefi ../uefi-<device>
 ```
+
+For sheng, prepare the [LLVM 22 tools](/porting/uefi-firmware), then save the installation inputs in the UniXNU checkout's `unixnu.local.toml`:
+
+```toml
+[build]
+device = "../UniXNU-sheng"
+uefi = "../uefi-sheng"
+clang_bin = ".cache/edk2-llvm22"
+data_ramdisk = "/path/to/installed-data.dbr"
+unique_chip_id = "<device platform seed>"
+```
+
+Then run `../UniXNU-sheng/scripts/package.sh --os macos-27` from UniXNU. Add the [exported kernel tool paths](/guide/build-kernel#local-builds-with-exported-inputs) on a host using exported build inputs. `package.manifest.json` records the source revisions, complete boot arguments and runtime input identities.
+
+The sheng macOS workflow uses Xcode 26.6, Python 3.14 and LLVM/LLD 22. Configure repository secrets `UNIXNU_UNIQUE_CHIP_ID` and `UNIXNU_LAB_PASSWORD` for the device identity and the initial administrator account. `root_storage=true` builds the three verified root windows and userdata; `false` retains the profile's signed policies for a boot-image update.
+
+A saved Android sparse userdata image can supply the three root images locally:
+
+```sh
+python3 ../UniXNU-sheng/scripts/restore-macos-images.py /path/to/userdata.sparse
+```
+
+The script checks each recovered image against the selected OS profile and stores it as `out/ipsw/<build>/<window>.raw.dmg`. The build uses these verified images. Reserve their combined size plus build space before extraction.
 
 | Step | macOS difference |
 | --- | --- |

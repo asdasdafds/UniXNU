@@ -35,6 +35,11 @@
     "title_zh": "andromeda"
   },
   {
+    "name": "models/apollo",
+    "title": "apollo",
+    "title_zh": "apollo"
+  },
+  {
     "name": "models/asteroids",
     "title": "asteroids",
     "title_zh": "asteroids"
@@ -53,6 +58,11 @@
     "name": "models/bbk-a2",
     "title": "bbk-a2",
     "title_zh": "bbk-a2"
+  },
+  {
+    "name": "models/bluejay",
+    "title": "bluejay",
+    "title_zh": "bluejay"
   },
   {
     "name": "models/braveark",
@@ -123,6 +133,11 @@
     "name": "models/dada2",
     "title": "dada2",
     "title_zh": "dada2"
+  },
+  {
+    "name": "models/dagu",
+    "title": "dagu",
+    "title_zh": "dagu"
   },
   {
     "name": "models/dali",
@@ -230,6 +245,11 @@
     "title_zh": "g0245d"
   },
   {
+    "name": "models/g0345d",
+    "title": "g0345d",
+    "title_zh": "g0345d"
+  },
+  {
     "name": "models/garnet",
     "title": "garnet",
     "title_zh": "garnet"
@@ -255,6 +275,11 @@
     "title_zh": "gta4l"
   },
   {
+    "name": "models/gtaxllte",
+    "title": "gtaxllte",
+    "title_zh": "gtaxllte"
+  },
+  {
     "name": "models/gts7fewifi",
     "title": "gts7fewifi",
     "title_zh": "gts7fewifi"
@@ -263,6 +288,11 @@
     "name": "models/gts7xlwifi",
     "title": "gts7xlwifi",
     "title_zh": "gts7xlwifi"
+  },
+  {
+    "name": "models/gts9u",
+    "title": "gts9u",
+    "title_zh": "gts9u"
   },
   {
     "name": "models/gts9uwifi",
@@ -280,6 +310,11 @@
     "title_zh": "guamp"
   },
   {
+    "name": "models/hawaii",
+    "title": "hawaii",
+    "title_zh": "hawaii"
+  },
+  {
     "name": "models/haydn",
     "title": "haydn",
     "title_zh": "haydn"
@@ -288,6 +323,11 @@
     "name": "models/hero2lte",
     "title": "hero2lte",
     "title_zh": "hero2lte"
+  },
+  {
+    "name": "models/hotdog",
+    "title": "hotdog",
+    "title_zh": "hotdog"
   },
   {
     "name": "models/houji",
@@ -313,6 +353,11 @@
     "name": "models/j716f",
     "title": "j716f",
     "title_zh": "j716f"
+  },
+  {
+    "name": "models/judyp",
+    "title": "judyp",
+    "title_zh": "judyp"
   },
   {
     "name": "models/kebab",
@@ -480,6 +525,11 @@
     "title_zh": "odin3"
   },
   {
+    "name": "models/onclite",
+    "title": "onclite",
+    "title_zh": "onclite"
+  },
+  {
     "name": "models/oneplus13t",
     "title": "oneplus13t",
     "title_zh": "oneplus13t"
@@ -518,6 +568,11 @@
     "name": "models/pclm10",
     "title": "pclm10",
     "title_zh": "pclm10"
+  },
+  {
+    "name": "models/pd1936",
+    "title": "pd1936",
+    "title_zh": "pd1936"
   },
   {
     "name": "models/pd2049",
@@ -625,6 +680,11 @@
     "title_zh": "rmx3823"
   },
   {
+    "name": "models/rodin",
+    "title": "rodin",
+    "title_zh": "rodin"
+  },
+  {
     "name": "models/rothko",
     "title": "rothko",
     "title_zh": "rothko"
@@ -708,6 +768,11 @@
     "name": "models/tb375fc",
     "title": "tb375fc",
     "title_zh": "tb375fc"
+  },
+  {
+    "name": "models/tb710fu",
+    "title": "tb710fu",
+    "title_zh": "tb710fu"
   },
   {
     "name": "models/thor",
@@ -803,6 +868,11 @@
     "name": "models/zeta",
     "title": "zeta",
     "title_zh": "zeta"
+  },
+  {
+    "name": "models/zeus",
+    "title": "zeus",
+    "title_zh": "zeus"
   },
   {
     "name": "models/zizhan",

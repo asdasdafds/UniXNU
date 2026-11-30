@@ -4,9 +4,9 @@
 
 <div v-pre>
 
-Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhone17,2 / D94AP identity. This record separates what is established from host sources from what still needs the phone.
+Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhone17,2 / D94AP identity. The kernel reaches BSD init; the active milestone is SM8450 UFS storage and the root volume.
 
-源记录: [porting.toml](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/porting.toml), `991c8d1cbe49e2422a3ebf12f410470a5e0a31a4`.
+源记录: [porting.toml](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/porting.toml), `02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7`.
 
 本页按设备记录自动生成。
 
@@ -16,7 +16,7 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 | [固件与启动](#firmware) | `host-verified` |
 | [CPU 与中断](#cpu) | `implemented` |
 | [内存与 DMA](#memory) | `implemented` |
-| [存储与根卷](#storage) | `planned` |
+| [存储与根卷](#storage) | `device-verified` |
 | [显示](#display) | `planned` |
 | [输入](#input) | `planned` |
 | [GPU](#gpu) | `planned` |
@@ -33,29 +33,30 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 ### 硬件与依赖
 
 - SM8450 SoC source pin; iPhone-flavoured iOS 27.0.1 build 24A446 profile; cupid defconfig and device tree.
-- UniXNU main does not ship an ios-27 profile: this repository carries profiles/os/ios-27.0.1-24A446 and installs it into the checkout.
+- UniXNU main does not ship an iPhone OS profile: this repository carries profiles/os/ios-27.0.1-24A446 and installs it into the checkout.
 
 ### 配置
 
 - board.os\_profile = ios-27.0.1-24A446; board.soc = SM8450; board.soc\_source = sm8450; schema\_version = 2.
-- profiles/os/ios-27.0.1-24A446 is an iPhone17,2 \(D94AP\) profile: IPSW pins, AMFI early-init address 0xfffffff00921000c, prelink roots, root/SystemOS image digests and volume UUIDs, and abi/original-classes.json.
-- NOT the shipped ipados-27.0.1-24A446 profile: same build and XNU source, different IPSW, original kexts and ADT identity.
+- profiles/os/ios-27.0.1-24A446 is the iPhone17,2 \(D94AP\) 24A446 profile with the upstream XnuPrelink 24A446 fixture retargeted to the iPhone collection. It is the only OS profile in this repository.
+- NOT the shipped ipados-27.0.1-24A446 profile: different IPSW, original kexts and ADT identity.
 
 ### 操作步骤
 
 - Read https://unixnu.com/porting/device-repository and https://unixnu.com/porting/records.
-- Run scripts/install-os-profile.sh ../UniXNU to install profiles/os/ios-27.0.1-24A446 into the UniXNU checkout.
+- Run scripts/install-os-profile.sh ../UniXNU to install the iPhone 27 profile into the UniXNU checkout.
 - Run ./unixnu defconfig cupid\_ios27\_defconfig -D ../UniXNU-cupid, ./unixnu fetch -D ../UniXNU-cupid, ./unixnu status --json -D ../UniXNU-cupid.
+- Run .github/workflows/userdata.yml on a macOS runner to build the iOS 27 userdata image; download the chunks and flash it with fastboot flash userdata.
 
 ### 开发经验
 
-- iOS 27.0.1 and iPadOS 27.0.1 share build 24A446 and the same public XNU source \(xnu-12377.121.6\), so the OS patch series is shared. Only the IPSW, the original kexts and the ADT identity differ, which is why the profile is a separate directory rather than a board override.
+- feeds.toml pins refer/IOStorageFamily at 7edb88fb: build-sheng-source-storage.py hardcodes that public-headers revision and prepare-storage-headers.py refuses any other checkout, while UniXNU main moved the base feed to e45fbe3. The source is only used for the storage ABI headers, not a binary.
+- board.kit is sheng, not cupid: build-sheng-source-storage.py looks for the device package at kits/sheng when it runs from the assembled tree \(its --device default is the tree\). The kit is only the package folder; board.name and all output paths stay cupid.
+- The upstream 24A446 fixture's data entries: the 13 vnodeop\_desc descriptors are retargeted to the iPhone 27 collection by their unique vnop\_\* name strings and vdesc\_name slots; the 8 metaclass slots and \_gIODTPHandleKey, \_audio\_active, \_tk\_rawcc, \_tk\_nin and \_gPESerialBaud remain to be retargeted by the reference data map/source consumers. notes/IOS27-SHENG.md records the fixture/recipe, the generic sheng 24A446 bring-up hunks and the relevant 4 KiB/arm64e/prelink/security/bring-up docs.
 - An iPhone profile is required for a phone: iPadOS presents iPad product identity, idiom and display assumptions that SpringBoard and UIKit read from /product.
-- The profile was reconstructed from the published UniXNU-ishtar patches 0001, 0002 and 0005; the AMFI address is the masked-code-verified iPhone17,2 value, not the iPad17,3 one.
 - Arrays replace inherited arrays: board.toml repeats every selected component, configuration fragment and patch series entry.
-- The macOS workflow builds the EDK II package \(UniXNU.efi\) after the kernel, so a push that changes board.toml, profiles, configs or the workflow itself exercises image assembly without the phone.
+- The macOS workflow repairs two stale UniXNU submodule gitlinks before fetch: ArmCpu 2e11cda/16040839 to the existing 93a5030, and AppleKeyStoreState 6ff4f11 \(gone from the remote\) to main 58e5461. The latter blocked build 42779052201 in the resolve step. The macOS workflow builds the EDK II package \(UniXNU.efi\) after the kernel, so a push that changes board.toml, profiles, configs or the workflow itself exercises image assembly without the phone.
 - scripts/build-cupid-dtb.sh builds the firmware DTB from the LineageOS waipio-v2 + cupid overlay \(cpp + dtc + fdtoverlay\), sha256 6246e11cc2867946183b7e453797d5ec0fb3c49c6297115f2605a7bf8c0e0b50. It is not byte-identical to the stock vendor\_boot base+dtbo merge \(956745 bytes, sha256 ea574733...\): the stock base is a larger vendor tree. The device reports dtb\_idx 10 \(Waipio v2\) and revision 2.2. The live ABL FDT was pulled from the phone \(sha256 3d669081f48c6a810f0d95f7c5fa37d62dcb1c40a9d6fe4eb8b79bc24bebf7f0, 773371 bytes, model 'Cupid based on Qualcomm Technologies, Inc SM8450'\) and scripts/build-cupid-dtb.sh accepts it with UNIXNU\_CUPID\_LIVE\_FDT; the compiled tree now patches the cupid root identity and measures 451042 bytes \(sha256 7604f605...\).
-- The macOS workflow now also builds cupid.dtb and a menu-only boot.img with --ramdisk none; payload still needs the platform seed.,
 - macOS cpp mis-parses -x assembler-with-cpp \(cc: no input files\); the DTB script now defaults to clang -E and the workflow builds cupid.dtb before the kernel so a tree failure is not hidden behind a 19-minute kernel step.
 - notes/FASTBOOT.md records the one-boot procedure: fastboot boot loads the image into RAM, nothing is flashed, and the unlocked state must be confirmed before the Gunyah PAC test.
 - The workflow applies patches/unixnu/\*.patch to the UniXNU checkout before building; patches/unixnu/0001-patch-xnu-entry-probe-skip-nm-headers.patch makes the entry-probe parser skip non-hex nm header lines.
@@ -63,18 +64,14 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 - notes/first-boot-2026-11-07.md is the first device boot result: fastboot accepted the image but the screen stayed black, traced to the FD base 0xA7100000 versus the stock UEFI ELF window at 0xA7000000 size 0x2A2000.
 - notes/first-uefi-boot-2026-11-07.md records the first successful UEFI boot: header v4 reaches BootShim and the UniXNU menu on cupid; the payload volume is not published \(no SimpleFileSystem\), so the menu falls back to BDS.
 - The workflow applies patches/darwinboot/0001 inside the DarwinBoot submodule after the kernel step has fetched it, so the firmware build sees the window diagnostics.
-- notes/PROJECT-STATE.md and notes/PROJECT-NEXT.md snapshot the working state \(repos, commits, measured device facts, boot history, patches, next step\) so a compacted session can resume without losing critical detail.
 - notes/pac-trap-2026-11-07.md records the first XNU start and the Gunyah trap on the EL1 PAC key write; the next image disables the key-programming block.
-- The workflow uploads cupid-kernel-diag: nearest symbol and llvm-objdump around the panic PC 0xfffffff00ad881c0, to distinguish a trapped PAC instruction from a trapped PAC key MSR.
-- The first cupid-kernel-diag attempt produced a zero-job run because the heredoc body sat at column 1 inside the YAML block scalar; it is now indented to the block level and the file parses with yaml.safe\_load.
 - The panic instruction was decoded as 0xd51be228 \(msr CNTP\_CTL\_EL0\), not PAC: the screen wrapped instr=d5 onto the next line. The timer is the current blocker; the record was corrected.
-- The macOS workflow installs patches/xnuprelink/fileset-cupid-24A446-symbols.json into UniXNU/kits/XnuPrelink/fixtures after ./unixnu fetch has initialized the submodule, before the kernel build. The file only adds reviewed identities for this kernelcache hash; it does not alter XnuPrelink code.
-- The macOS workflow uploads cupid-native-symbols: the unstripped native development kernel, the RELEASE-LTO fileset reference, and the prelink kernel.json. These let the three remaining AppleM2 import targets be matched to native symbols offline instead of guessing.
-- The native-symbol upload paths are out/cupid/&lt;profile&gt;/&lt;config&gt;/tree/build/xnu/... as recorded in kernel.json native/map, not UniXNU/build/xnu; the first upload therefore contained only kernel.json.
+- The macOS workflow uploads cupid-native-symbols \(unstripped native kernel, kernel.json and kernel.map.json\) so an unmatched target can be reviewed against real symbols offline.
+- The iOS 27 kernel passes every remaining import stub and reaches BSD init. It now panics in IOKitBSDInit.cpp "Failed to mount root device": no IOMedia carries the iOS 27 OS volume UUID. CONFIG\_XNU\_NATIVE\_UFS is not set, package/Sm8450Ufs is only headers plus a host test, and the iOS 27 SHNGROOT userdata image is not installed. notes/ROOT-UFS.md records the milestone; patches/xnu/ufs-probe.patch reports the SM8450 GCC/UFSHCI state read-only.
 
 ### 完成条件
 
-- status resolves ios-27.0.1-24A446 with arch arm64e, the sm8450 SoC source and the cupid defconfig; all source pins resolve.
+- status resolves ios-27.0.1-24A446 with arch arm64e, the sm8450 SoC source and the cupid\_ios27 defconfig; the iPhone17,2 24A446 kernelcache prelinks with the retargeted fixture and the kernel reaches BSD init.
 
 ### 当前范围
 
@@ -82,14 +79,12 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 下一步
 
-- Run the macOS kernel workflow and attach its defconfig/status/kernel result.
+- Boot the unixnu-ufs-probe build, record the GCC/UFSHCI values, then implement and enable the SM8450 UFS block driver and flash the iOS 27 userdata image.
 
 ### 证据
 
-- `source`: [Format 2 board configuration selecting SM8450, ios-27.0.1-24A446 and the stage-0 component set.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/board.toml)
-- `source`: [iPhone17,2 IPSW pins, arm64e architecture selection, prelink roots, AMFI early-init address and root image UUIDs.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/profiles/os/ios-27.0.1-24A446/profile.toml)
-- `source`: [Resolve, arm64e kernel build, iPhone17,2 prelink and EDK II package steps used by the host-verified runs.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/.github/workflows/macos.yml)
-- `device`: [ro.board.platform=taro, ro.boot.hardware.sku=cupid, dtb\_idx=10 \(Waipio v2\), dtbo\_idx=19, cpuid=0x0000043252a25a21, serialno=1cb22738; /sys/devices/soc0 revision 2.2.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `source`: [Resolve, arm64e kernel build, iPhone17,2 prelink and EDK II package steps used by the host-verified runs.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/.github/workflows/macos.yml)
+- `device`: [ro.board.platform=taro, ro.boot.hardware.sku=cupid, dtb\_idx=10 \(Waipio v2\), dtbo\_idx=19, cpuid=0x0000043252a25a21, serialno=1cb22738; /sys/devices/soc0 revision 2.2.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'getprop | grep ro.boot'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
 
 ## 固件与启动 {#firmware}
@@ -143,11 +138,11 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 - `host`: [macOS 26 DEBUG/CLANGPDB build of Platforms/Xiaomi/cupidPkg/cupid.dsc with FD\_BASE=0xa7100000 FD\_SIZE=0x300000 FD\_BLOCKS=768; output uefi-cupid/Build/cupidPkg/DEBUG\_CLANGPDB/FV/SILICIUM\_UEFI.fd. The Gic-Spurious edk2 patch applied.](https://github.com/obaosp/UniXNU-cupid/actions/runs/42371720139)
   Command: <code>./unixnu build firmware -D ../device --uefi ../uefi-cupid</code>. Revision: `14ab2c0527b2b808ac94afd66025fa56238b9168`.
 - `source`: [Documents the ingres-derived memory map, the missing stock uefiplat.cfg replacement, and the vendor-hardware import that Binaries/cupid needs.](https://github.com/obaosp/uefi-cupid/blob/bce96f77d07ec90a516432df466b8cd3af7272fc/Platforms/Xiaomi/cupidPkg/README.md)
-- `device`: [The live memory map and /sys/hypervisor \(gunyah, api 1, variant 81\) were read on the phone; the firmware has not been booted yet.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `device`: [The live memory map and /sys/hypervisor \(gunyah, api 1, variant 81\) were read on the phone; the firmware has not been booted yet.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'cat /proc/iomem'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
-- `device`: [fastboot OKAY: Sending 181676 KiB in 4.2 s, Booting OKAY. Black screen, no text or colour, device stayed in fastboot; fastboot reboot returned to PixelOS. Header, ramdisk and payload verified; pstore empty and no last\_kmsg. cupid stock uefi.img is an ELF with PT\_LOAD 0xA7000000 memsz 0x2A0000, while the FD was based at 0xA7100000 with size 0x300000, i.e. 1 MiB past the window.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/first-boot-2026-11-07.md)
+- `device`: [fastboot OKAY: Sending 181676 KiB in 4.2 s, Booting OKAY. Black screen, no text or colour, device stayed in fastboot; fastboot reboot returned to PixelOS. Header, ramdisk and payload verified; pstore empty and no last\_kmsg. cupid stock uefi.img is an ELF with PT\_LOAD 0xA7000000 memsz 0x2A0000, while the FD was based at 0xA7100000 with size 0x300000, i.e. 1 MiB past the window.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/first-boot-2026-11-07.md)
   Command: <code>fastboot boot boot.img</code>. Revision: `b83e634bd63489b7c7ff3f976ca732ea80c98c03`.
-- `device`: [BootShim and the cupidPkg UEFI run on the phone: console shows loading drivers and memory allocation, Project Silicium logo, then the UniXNU menu with four options. Header v4 was required; the v0 image stayed in fastboot. Payload missing, see packaging.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/first-uefi-boot-2026-11-07.md)
+- `device`: [BootShim and the cupidPkg UEFI run on the phone: console shows loading drivers and memory allocation, Project Silicium logo, then the UniXNU menu with four options. Header v4 was required; the v0 image stayed in fastboot. Payload missing, see packaging.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/first-uefi-boot-2026-11-07.md)
   Command: <code>fastboot boot boot-v4.img</code>. Revision: `34134f4d1ee7a80cc67f940a08ae363b3904bce7`.
 
 ## CPU 与中断 {#cpu}
@@ -192,12 +187,12 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 证据
 
-- `source`: [Board CPU clusters and memory/splash regions.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/dts/cupid.dts)
+- `source`: [Board CPU clusters and memory/splash regions.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/dts/cupid.dts)
 - `source`: [Mainline CPU nodes, GIC windows, UFS host and PHY addresses used by dts/sm8450.dtsi.](https://github.com/torvalds/linux/blob/f1586048fb1dabb91c82fbe11557e505587973d3/arch/arm64/boot/dts/qcom/sm8450.dtsi)
-- `device`: [8 cores online; Features include paca and pacg on every core \(FEAT\_PAuth address and generic keys\); parts 0xd46/0xd47/0xd48.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `device`: [8 cores online; Features include paca and pacg on every core \(FEAT\_PAuth address and generic keys\); parts 0xd46/0xd47/0xd48.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'grep -E "Features|CPU part" /proc/cpuinfo'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
-- `device`: [XNU started on cupid for the first time and panicked on msr CNTP\_CTL\_EL0 \(word 0xd51be228 at pc=0xfffffff00ad881c0\): Gunyah leaves CNTHCTL\_EL2.EL1PCEN clear, so the EL1 physical-timer write traps. The earlier PAC-instr=d5 reading was a wrapped line; see the CORRECTION in notes/pac-trap-2026-11-07.md.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/pac-trap-2026-11-07.md)
-  Command: <code>fastboot boot boot-v4-win2g.img</code>. Revision: `1d2195f61083ad02f08ca2d4a043784edfbda368`.
+- `device`: [XNU started on cupid for the first time and panicked on msr CNTP\_CTL\_EL0 \(word 0xd51be228 at pc=0xfffffff00ad881c0\): Gunyah leaves CNTHCTL\_EL2.EL1PCEN clear, so the EL1 physical-timer write traps. The earlier PAC-instr=d5 reading was a wrapped line; see the CORRECTION in notes/pac-trap-2026-11-07.md.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/pac-trap-2026-11-07.md)
+  Command: <code>fastboot boot boot-v4-win2g.img</code>. Revision: `d093c5c1292400209634b7b82c78cd39fd9faa98`.
 
 ## 内存与 DMA {#memory}
 
@@ -209,7 +204,7 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 配置
 
-- board.toml \[payload.adt\] owned\_memory\_size = 0x100000000 \(4 GiB\) is a conservative placeholder.
+- board.toml \[payload.adt\] owned\_memory\_size = 0x80000000 \(2 GiB\) matches the measured run.
 - dts/cupid.dts memory@80000000 describes a 2 GiB nominal handoff range.
 
 ### 操作步骤
@@ -235,12 +230,14 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 证据
 
-- `device`: [System RAM runs measured; largest contiguous 0x840000000-0x97fffffff \(5 GiB\) with the reserved tail from 0x96ef68000; owned\_memory\_size set to 0x12e000000.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `device`: [System RAM runs measured; largest contiguous 0x840000000-0x97fffffff \(5 GiB\) with the reserved tail from 0x96ef68000; owned\_memory\_size set to 0x12e000000.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'cat /proc/iomem'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
 
 ## 存储与根卷 {#storage}
 
-`planned`
+`device-verified`
+
+组件: `ShengUfs`, `RamBlock`, `VirtioMmioBlock`, `VerifiedRoot`.
 
 ### 硬件与依赖
 
@@ -264,24 +261,33 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 - package/Sm8450Ufs/Sm8450UfsHci.h adds the UFSHCI command path: HCE 0x34, IS 0x20, UIC 0x90, doorbell 0x58, controller enable/disable, UIC DME\_GET/link-startup, UTRD and command-UPIU layouts \(READ CAPACITY\(10\)\), transfer-list base and doorbell ring/clear, exercised against a fake controller.
 - The UTRD keeps DW0-3 as raw words: the C bitfield header pads to 40 bytes, so the static asserts pin 32 bytes with the UCD base at 16 and PRDT at 28; the fake-controller test caught the padded layout.
 - Fixed the UPIU header field order \(LUN b1, task tag b2, IID/CS b3, CDB b12\) and added ResponseUpiu \(52 bytes, residual and sense fields\), PrdtEntry \(16 bytes\), 4-byte PRDT padding and the UCD layout at 0/512/1024; the host test pins every offset.
+- drivers/ShengUfs is the sheng UFS transport adapted to waipio: DT compatible qcom,sm8450-ufshc \(plus qcom,ufshc\), GCC window 0x87000, no SM8550 UFS\_MEM\_PHY\_GDSC at 0x9e000, and the SM8450 apps-SMMU stream 0xe0 \(mainline sm8450.dtsi; iommus &lt;&amp;apps\_smmu 0xe0&gt;\). The controller is adopted live: the firmware leaves GDSCR/AXI/AHB/UNIPRO on, HCE=1 and UTRLRSR=1, so the driver stops the firmware list, installs its own UTRD and never resets the link.
+- The device read test \(patches/xnu/ufs-probe.patch, ufs-smmu.patch, ufs-read.patch\) reports SSU/TUR ocs=0 with the 0xe0 stream; READ\(10\) of LUN 0 LBA 1 returns the GPT header \(sig 20494645 54524150, 64 entries, cur=1 ent=2\) and a userdata read at LBA 3170304 returns ocs=0. Block DMA is verified on the phone; the stream-0x60 attempt SErrors, so 0xe0 is required.
+- The window-publication runtime is sheng SourceStorage.cpp/SourceRootPolicies.cpp/SourceRootBinding.cpp plus BootLog/BootReset/BootProcess\*/BootDiagExport/WifiFirmware/BluetoothFirmware, built into libShengSourceStorage.a by build-sheng-source-storage.py. The kernel calls a weak native\_source\_storage\_start\(\) from bsd\_init after vfsinit\(\); patches/xnu-12377/source-storage-runtime.patch supplies that one hunk and must keep the context vfsinit\(\); followed by \#if DEVELOPMENT \|\| DEBUG.
+- The cupid source-storage archive is minimal: package/sheng-full keeps the full sheng BootLog/BootUiTraceProbe/BootDiagExport/BootProcess\*/Wifi/Bluetooth sources, and the top-level package files are stubs because those objects take addresses of weak imports from sheng components cupid does not select \(armcpu\_spi\_\*, sheng\_pmu\_fixup, native\_adreno\_\*, native\_gop\_\*, native\_legacy\_\*, native\_touch\_\*, cs\_\*, vt\_\*, sheng\_idle\_\*, ml\_static\_mfree\_prepare\). On arm64e an address of a weak import is a hard authenticated-pointer link error, so SourceStorage.cpp supplies a refusing armcpu\_spi\_mask \(the base ArmCpu already defines armcpu\_spi\_attach\) and ml\_static\_mfree\_prepare definitions and NativeUfs defines native\_ufs\_block\_authenticates for the unverified build. log=1 is unavailable until the log window and board pages are ported.
+- The first cupid root bring-up is unverified: scripts/policies/ipados-27.0.1-24A446/&\#123;OS,SystemOS&\#125; are dummy 544-byte manifests with the real image digest and a placeholder 395-byte anchor, only to satisfy the builder's digest/volume checks. NativeUfs.cpp and SourceRootPolicies.cpp force NATIVE\_VERIFIED\_BLOCK=0, so the signatures are never read and source windows publish without owner policy tables. Replace them with real owner-signed policies before treating verification as a security boundary.
+- Archive wiring: CONFIG\_XNU\_NATIVE\_UFS=y force-loads build/sheng-ufs/libShengUfs.a \(the source-storage script writes that path\); the board archives list needs component:ShengUfs and component:RamBlock \(the runtime compiles drivers/RamBlock/NativeRamBlock.cpp, so RamBlock must be selected for its tree link\); CONFIG\_XNU\_EXTRA\_LD\_ARCHIVES must stay unset or the same objects link twice. The policy directory is named ipados-27.0.1-24A446 because the builder globs scripts/policies/\*24A446 and the assembled tree already has UniXNU's own directory of that name; a second name would make the component build ambiguous. Boot args are native-source-storage=1 native-ufs-root=1.
 
 ### 完成条件
 
-- Host: register, clock and link facts match the board inventory. Reads: capacity, GPT and known blocks are correct. Root: the OS volume mounts and launchd starts.
+- Device: GCC and UFSHCI adopt the firmware state, SSU/TUR and READ\(10\) succeed with the 0xe0 SMMU stream, and the GPT/userdata LBA 3170304 is readable. Root: the SHNGROOT windows publish and the APFS OS volume mounts.
 
 ### 当前范围
 
-- No SM8450 UFS driver exists in the component catalog.
+- The userdata partition still holds Android /data; SourceStorage reports no valid SHNGROOT manifest until build/userdata-root.img is flashed \(owner-run fastboot, destroys Android data\).
+- Root policies are forced unverified for the first bring-up; the dummy manifests are not a security boundary.
 
 ### 下一步
 
-- Add UCD/PRDT allocation, response-UPIU parsing and a SCSI READ\(10\) transfer to the host model; then map MMIO in a kext and verify the SM8450 GCC clocks and link startup on the phone.
+- Boot boot-v4-ios27-ufsroot.img; expect GPT/read success and a manifest refusal with the current Android userdata. Then flash build/userdata-root.img and boot again to mount the OS volume UUID E3F4AED0-4454-4D5B-833C-E27E99C4F67B.
 
 ### 证据
 
-- `source`: [SM8450 UFS GCC branch table \(0x87018..0x870d4\), GDSC 0x87004, host 0x1d84000 and PHY 0x1d87000, with a read-only probe; no SM8550 0x77xxx/0x9e000 values.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/package/Sm8450Ufs/Sm8450UfsRegs.h)
-- `device`: [iomem confirms ufshc 0x1d84000 \(ufs\_mem, ufs\_ice 0x1d88000, ufs\_ice\_hwkm 0x1d90000\) and PHY 0x1d87000; userdata is sda38, start512 25362432, size512 466862040 \(LBA 3170304..61528058 at 4096 bytes\).](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `source`: [SM8450 UFS GCC branch table \(0x87018..0x870d4\), GDSC 0x87004, host 0x1d84000 and PHY 0x1d87000, with a read-only probe; no SM8550 0x77xxx/0x9e000 values.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/package/Sm8450Ufs/Sm8450UfsRegs.h)
+- `device`: [iomem confirms ufshc 0x1d84000 \(ufs\_mem, ufs\_ice 0x1d88000, ufs\_ice\_hwkm 0x1d90000\) and PHY 0x1d87000; userdata is sda38, start512 25362432, size512 466862040 \(LBA 3170304..61528058 at 4096 bytes\).](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'sh /data/local/tmp/collect2.sh'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
+- `device`: [boot-v4-ios27-ufsread.img on cupid: with SMMU stream 0xe0, SSU/TUR complete ocs=0 resp=00 scsi=00; READ\(10\) LBA 1 returns the GPT header \(sig 20494645 54524150, 64 entries\), hcs=0x10f, rsr=1, UTRLBA=0xff130000; READ\(10\) at userdata LBA 3170304 returns ocs=0. The stream-0x60 build SErrors.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/UFS-PROBE-2026-11-13.md)
+  Command: <code>fastboot boot boot-v4-ios27-ufsread.img (panic-screen report)</code>. Revision: `484b9524a210075aac59aef81b17af231a1e0957`.
 
 ## 显示 {#display}
 
@@ -299,7 +305,7 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 操作步骤
 
-- Port build-gop-legacy-display-27.py to the iPhone17,2 \(d94ap\) ABI record.
+- Port build-gop-legacy-display-26.py to the iPhone17,2 \(d94ap\) ABI record.
 - Bind the panel timings and backlight, then verify geometry, colors and refresh.
 
 ### 开发经验
@@ -317,11 +323,11 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 下一步
 
-- Produce abi/legacy-display-24A446-d94ap.json and bind the L3 panel timing set.
+- Produce abi/legacy-display-23F84-d94ap.json and bind the L3 panel timing set.
 
 ### 证据
 
-- `device`: [The firmware console and the UniXNU menu render on the 1080x2400 panel through SimpleFbDxe, so ABL scan-out and GOP handoff work on cupid. XNU display is still untested.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/first-uefi-boot-2026-11-07.md)
+- `device`: [The firmware console and the UniXNU menu render on the 1080x2400 panel through SimpleFbDxe, so ABL scan-out and GOP handoff work on cupid. XNU display is still untested.](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/first-uefi-boot-2026-11-07.md)
   Command: <code>fastboot boot boot-v4.img</code>. Revision: `34134f4d1ee7a80cc67f940a08ae363b3904bce7`.
 
 ## 输入 {#input}
@@ -523,7 +529,7 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 硬件与依赖
 
-- iPhone17,2 kernelcache for prelink, the OS/SystemOS images for userdata, Data seed and the platform seed \(UNIXNU\_UNIQUE\_CHIP\_ID\).
+- iPhone17,2 26.5.2 kernelcache for prelink, the OS/SystemOS images for userdata, Data seed and the platform seed \(UNIXNU\_UNIQUE\_CHIP\_ID\).
 
 ### 配置
 
@@ -532,33 +538,27 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 操作步骤
 
-- Install the OS profile, then run scripts/package.sh --os 27 --uefi ../uefi-cupid once the firmware exists.
+- Install the OS profile, then run scripts/package.sh --os ios-27.0.1-24A446 --uefi ../uefi-cupid once the firmware exists.
 - Run the macOS workflow for kernel-only builds until then.
 
 ### 开发经验
 
+- patches/xnuprelink/fileset-cupid-23F84-symbols.json is a reviewed fixture for the iPhone17,2 26.5.2 kernelcache. It binds sixteen kernel functions/thunks by string/call evidence, including the lck\_mtx\_gate open/steal/alloc/free family and the pmap PPL functions. The first batch paired the lck\_mtx\_gate allocator \(alloc\_init\) with the native destroy, and the native gate check panicked: 'Trying to destroy a gate that was allocated by gate\_alloc\_init; gate\_free should be used'. The corrected deallocator is \_lck\_mtx\_gate\_free. fileset-register-report.patch replaces the simple stub with a register-saving report \(x0-x30, x16/x17, data-slot candidates\) so any remaining stub names its slot instead of relying on the stale tail-branch return address.
+- build-fileset-release-reference.py --tree . --lto is required for iOS 26: the stripped native kernel cannot shape-match the kernel-function imports of the original kexts, so without the symbol-bearing reference prelink left 1668 targets / 18367 sites. The reference cut that to 92 owner-site pairs / 766 sites; the sixteen-binding batch and --allow-missing write the candidate, and the register report names any remaining slot.
+- The iPhone 26 prelink layout leaves only 0x119f40 before AppleARMPlatform \_\_DATA\_CONST; the DEVELOPMENT native \_\_DATA\_CONST plus \_\_LASTDATA\_CONST exceed it. patches/xnu/no-assert-strings.patch removes most of the \_\_assert strings so the native constants fit. MACH\_ASSERT stays defined: the ipc\_port ABI is 160 bytes, and a MACH\_ASSERT=0 build failed the genassym static assertion at 144. DTrace/LOCK\_STATS also stay on.
 - Kernel and package steps do not need the firmware checkout; payload and boot image do because they embed the firmware volume.
 - package/Sm8450Ufs is board-owned host-tested code, not yet part of the kernel archive: ufs-regs compiles Sm8450UfsRegs.h and Sm8450UfsHci.h with c++ -Werror on every change, and the package step continues to build only the EDK II drivers.
-- The board package now also carries the host-tested UFS transport model \(Sm8450UfsHci.h\); it still does not enter the kernel archive, so the EDK II package step is unchanged.
+- The board package still carries the host-tested UFS transport model \(Sm8450UfsHci.h\); it does not enter the kernel archive, so the EDK II package step is unchanged.
 - patches/unixnu/0001-patch-xnu-entry-probe-skip-nm-headers.patch is required for payload: the upstream parser crashed on a three-token nm header line \(int\(Symbols\)\) while reading the prelinked kernel.
 - patches/unixnu/0002-ramdisk-find-fat-in-initrd.patch makes UniXNURamDiskDxe scan up to 256 MiB of the initrd, log the first two words at every 16 MiB boundary, and, if the 512-byte walk finds no boot sector, search byte-wise for the CUPIDESP volume label and derive the FAT start from offset 71. cupid v4 ABL publishes 0xBC8BE00 bytes starting with an LZ4 vendor ramdisk; 64 MiB and 256 MiB sector walks found no FAT although the bulk data is present.
 - patches/darwinboot/0001-darwinboot-log-window-failure.patch prints NO WINDOW and the FREE runs to the console; owned\_memory\_size was lowered to 0x80000000 so a 2 GiB run can satisfy the kernel window while the log reports the real largest run.
-- patches/xnu/pac-skip-trapped-keys.patch is the device XNU series entry that disables the native PAC key writes for the Gunyah test; it applies last, after the arch, SoC and OS series.
-- patches/xnu/timers-avoid-trapped-physical-timer.patch removes the precautionary CNTP\_CTL\_EL0 write in \_enable\_virtual\_timer; Gunyah traps EL1 physical-timer access. It is verified to apply on top of the PAC-skip series.
-- patches/xnuprelink/fileset-cupid-24A446-symbols.json is a reviewed-function fixture pinned to the iPhone17,2 kernelcache sha256 fa07057b… for com.apple.kernel. It binds the nine original \*\_chk wrappers \(\_\_memcpy\_chk at 0xfffffff00ad05978 and the memmove/memset/str\* siblings, each with its panic-string evidence and raw-byte sha256\) to the native \_\_\_\*\_chk symbols. Without them the matcher left \_\_memcpy\_chk unpaired and corecrypto called the unmapped-call stub from fipspost\_post\_integrity at 0xfffffff00ab15578.
-- The same fixture now binds 0xfffffff00ab86b04 to \_ml\_get\_hwclock. The original body is bti/mrs S3\_4\_C15\_C10\_6 \(KERNEL\_CNTVCTSS\_EL0\)/ret, a no-argument virtual-counter read; AppleM2ScalerCSCDriver imports it and panicked from its start path with a stale x30 in its \_\_DATA and an uninitialised x0. The native ml\_get\_hwclock returns the same timebase without the Apple CNTVCTSS alias.
-- patches/xnu/fileset-report-registers.patch replaces unixnu\_fileset\_unmapped with a naked thunk that saves x0/x1/x8/x16/x17/x30 and reports the raw and stripped x30 plus the import stub register. The shared stub cannot name the target, and the AppleM2 start path reaches it with a stale x30 in its \_\_DATA.
-- The fixture also binds 0xfffffff00ad714b8 to \_unixnu\_apple\_m2\_clock\_state, a device shim returning state 0. The original 13432 reader uses globals at 0x7deb768/0x7deb770 that the 12377 native \_\_DATA\_CONST placement overwrites with \_bootstrap\_pagetables; a 55%-shape native search found no equivalent. The AppleM2 caller uses the result modulo 5 as a state index in a retry loop, so 0 selects the first state and keeps the driver off the unmapped stub. This is a bring-up workaround, not a semantic port.
-- The fixture binds 0xfffffff00ac2534c to \_get\_thread\_ro\_unchecked: the original is bti/cbz/ldr x0,\[x0,\#0x4e8\]/ret, the native is bti/ldr x0,\[x0,\#0x4e8\]/ret, same native thread field plus a null check. This is a semantic match, not a workaround.
-- The fixture now also binds 0xfffffff00b0de1d8 to \_unixnu\_apple\_m2\_property, a device shim that zeroes a valid caller buffer and returns NULL \(property absent\). The original 13432 helper zeroed the buffer, looked up a string by key and copied it; no 12377 equivalent matched above 0.55. The known call site ignores the return.
-- fileset-report-registers.patch now saves x0..x30 and the file-set report prints the raw/stripped x30 plus up to four saved registers that point into kext \_\_DATA\_CONST/\_\_DATA. The stub is also reached through a slot held in an arbitrary register, so x16/x17 alone were not enough; the candidate list lets the exact stubbed slot be decoded.
-- The fixture now binds AppleImage4's six stubbed targets to diagnostic probe functions that panic with the target address, and the naked stub also saves the caller stack pointer and prints up to six data-range candidates from registers and the caller stack. This identifies the post-AppleM2 missing import without guessing.
-- The probe boot named AppleImage4 0xfffffff00b11a998 as the missing import. It is the one-time security-flag initializer \(runtime globals 0x7e35330/0x7e35350 overwritten natively\) and its out-pointers are status/flags; the fixture now binds it to \_unixnu\_apple\_image4\_flags, writing status 2 and flags 0. The other five probes remain for diagnosis.
-- The panic after the flags shim named AppleImage4 slot 0x8074eb8, whose original body is lck\_mtx\_gate\_alloc\_init. The XnuPrelink map from run 42481732673 had already paired the full lck\_mtx\_gate family to native symbols; the probe/fixture changes made the current matcher leave them unmatched. The fixture now binds init/alloc\_init/open/handoff/steal/wait by raw-byte hash to the same-source native gate functions.
+- patches/xnu/timers-avoid-trapped-physical-timer.patch removes the precautionary CNTP\_CTL\_EL0 write in \_enable\_virtual\_timer; Gunyah traps EL1 physical-timer access. It is the only device XNU series entry after the pivot.
+- The iOS 27 reviewed-symbol fixture \(30 shims\), the PAC key-write skip and the report-registers probe were removed: the iPhone 26 kernel is the same XNU major/minor as the source, so prelink must pair natively and --allow-missing/--fileset-reference are gone.
+- The 13432-only shims \(corecrypto wrappers, AppleM2 clock/property, AppleImage4 flags/gates, sandbox checks, AppleARMPlatform lookup and the AMFI DRBG initializer\) are not part of the iOS 26 build; they were responses to the 24A446 source mismatch.
 
 ### 完成条件
 
-- Kernel and prelink succeed, the payload contains all declared inputs, and the boot image matches the bootloader format and size limit.
+- Kernel and prelink succeed with no missing targets, the payload contains all declared inputs, and the boot image matches the bootloader format and size limit.
 
 ### 当前范围
 
@@ -566,15 +566,13 @@ Xiaomi 12 \(cupid, SM8450\) running iOS 27.0.1 \(24A446, arm64e\) under an iPhon
 
 ### 下一步
 
-- Build payload and boot image once the owner supplies UNIXNU\_UNIQUE\_CHIP\_ID \(8 hex digits\) and cupid's firmware DTB; ./unixnu bootimg requires both the FD and a DTB, and payload refuses to build without the seed.
+- Build payload and boot image once the owner supplies UNIXNU\_UNIQUE\_CHIP\_ID and cupid's firmware DTB; the macOS workflow already stages boot-v4 images.
 
 ### 证据
 
-- `host`: [Same run rebuilt arm64e XNU \(kernel.macho sha256 ac358a47682ac61c6da8ba10eb398224f975f020738eb8c8ffe8ec63772b2614\) and built the EDK II package: package/build.sh -b DEBUG -t CLANGPDB, outputs in out/cupid/ios-27.0.1-24A446/cupid\_ios27/package/Build/Out \(UniXNU.efi and the shared drivers\).](https://github.com/obaosp/UniXNU-cupid/actions/runs/42371720139)
+- `host`: [Pre-pivot iOS 27 run: rebuilt arm64e XNU and built the EDK II package \(DEBUG/CLANGPDB, UniXNU.efi and the shared drivers\). This evidence is kept as packaging history, not as the current profile.](https://github.com/obaosp/UniXNU-cupid/actions/runs/42371720139)
   Command: <code>./unixnu build kernel -D ../device &amp;&amp; ./unixnu build package -D ../device</code>. Revision: `14ab2c0527b2b808ac94afd66025fa56238b9168`.
-- `host`: [macOS 26 arm64e build of iOS 27.0.1 profile ios-27.0.1-24A446: 70-patch series applied, XNU 12377.121.6 compiled with the iPhone17,2 fileset reference, and prelink emitted kernel.macho sha256 f43096cba022bf9f7427c2876cd94a88b3680662e0d04d12fccb628ab5e0b3fa with AMFI early init 0xfffffff00921000c.](https://github.com/obaosp/UniXNU-cupid/actions/runs/42369952333)
-  Command: <code>./unixnu build kernel -D ../device</code>. Revision: `4cd54a6dbaabfcd53214a522a51f5a04c90d19ec`.
-- `device`: [userdata geometry measured from the live GPT \(sda38, 3170304..61528058 at 4096-byte LBA\); payload and boot image were not built at this revision yet.](https://github.com/lengcece/UniXNU-cupid/blob/991c8d1cbe49e2422a3ebf12f410470a5e0a31a4/notes/device-2026-11-07.md)
+- `device`: [userdata geometry measured from the live GPT \(sda38, 3170304..61528058 at 4096-byte LBA\).](https://github.com/lengcece/UniXNU-cupid/blob/02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7/notes/device-2026-11-07.md)
   Command: <code>adb shell su -c 'sh /data/local/tmp/collect2.sh'</code>. Revision: `4730e3b1fb52e1238a5d370bdc1f381622033de9`.
 
 ## 诊断 {#diagnostics}

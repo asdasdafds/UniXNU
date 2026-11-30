@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--target', choices=('ios', 'ios27', 'macos27'), default='ios')
 parser.add_argument('--no-replay', action='store_true', help='omit the optional host simulation capture used by diagnostic probes')
+parser.add_argument('--translator-source', type=Path, help='use an existing pinned and patched translator checkout')
+parser.add_argument('--reuse-bridge', action='store_true', help='reuse the matching Rust archive for a frontend relink')
+parser.add_argument('--check-runtime-draws', action='store_true', help='enable runtime draw-state comparison diagnostics')
 args = parser.parse_args()
 MACOS = args.target == 'macos27'
 # IOS27 marks the arm64e builds (iPadOS 27 and macOS 27): pointer authentication, the PAC bridge and the arm64e checks.
@@ -41,7 +44,7 @@ base = ['xcrun', 'clang', '-target', {'ios': 'arm64-apple-ios17.0', 'ios27': 'ar
         '-fstack-protector-strong']
 source_hash = hashlib.sha256()
 for path in sorted((ROOT / 'drivers/AdrenoMetal').rglob('*')):
-    if path.is_file() and '.git' not in path.parts and path.suffix in ('.h','.mm','.cpp','.rs','.patch'):
+    if path.is_file() and '.git' not in path.parts and path.relative_to(ROOT / 'drivers/AdrenoMetal').parts[0] != 'tools' and path.suffix in ('.h','.mm','.cpp','.rs','.patch'):
         source_hash.update(str(path.relative_to(ROOT / 'drivers/AdrenoMetal')).encode())
         source_hash.update(path.read_bytes())
 metal_build_id = source_hash.hexdigest()
@@ -56,19 +59,40 @@ if turnip_profile.is_file():
     (resources / 'gpu-build.json').write_text(json.dumps(manifest, indent=2)+'\n')
 if not TURNIP.is_file():
     raise SystemExit('Build Turnip first: python3 scripts/build-turnip-darwin.py --target ' + args.target)
-subprocess.run(['python3', ROOT / 'scripts/gen-turnip-smoke-shaders.py'], check=True)
+subprocess.run([sys.executable, ROOT / 'scripts/gen-turnip-smoke-shaders.py'], check=True)
 # Turnip's first submission, recorded on the host, for the plugin's prefix replay (build/turnip-smoke/TurnipReplay.h).
 if args.no_replay:
     (ROOT / 'build/turnip-smoke/TurnipReplay.h').unlink(missing_ok=True)
 else:
-    subprocess.run(['python3', ROOT / 'scripts/gen-turnip-replay.py'], check=True)
+    subprocess.run([sys.executable, ROOT / 'scripts/gen-turnip-replay.py'], check=True)
 BRIDGE_TARGET = args.target
-subprocess.run(['python3', ROOT / 'scripts/build-adreno-metal-bridge.py', '--target', BRIDGE_TARGET], check=True)
+bridge_command = [sys.executable, ROOT / 'scripts/build-adreno-metal-bridge.py', '--target', BRIDGE_TARGET]
+if args.translator_source:
+    bridge_command += ['--source', args.translator_source]
+if args.check_runtime_draws:
+    bridge_command += ['--check-runtime-draws']
+if args.reuse_bridge:
+    bridge_command += ['--reuse-current']
+subprocess.run([str(value) for value in bridge_command], check=True)
 BRIDGE = ROOT / 'build/adreno-metal-bridge' / BRIDGE_TARGET / 'libadreno_metal_bridge.a'
+manifest = json.loads((resources / 'gpu-build.json').read_text())
+manifest['component'] = subprocess.check_output(['git', '-C', str(ROOT / 'drivers/AdrenoMetal'), 'rev-parse', 'HEAD'], text=True).strip()
+bridge_identity = json.loads(BRIDGE.with_suffix('.a.json').read_text())['identity']
+manifest['bridge_component'] = bridge_identity['component']
+manifest['runtime_draw_checks'] = args.check_runtime_draws
+uuid_text = subprocess.check_output(['xcrun', 'dwarfdump', '--uuid', str(TURNIP)], text=True)
+turnip_uuid = re.search(r'UUID:\s+([0-9a-fA-F-]{36})', uuid_text)
+if not turnip_uuid:
+    raise SystemExit('Turnip must provide a Mach-O UUID for the shader cache identity')
+manifest['runtime'] = bridge_identity['runtime']
+manifest['turnip_uuid'] = turnip_uuid[1].replace('-', '').lower()
+manifest['cache_build'] = manifest['runtime'] + '-' + manifest['turnip_uuid']
+(resources / 'gpu-build.json').write_text(json.dumps(manifest, indent=2)+'\n')
 # arm64e: the Rust objects' imports that take a callback go through the signing wrappers of RustPacBoundary.c, and their indirect branches
 # are routed through its stripping trampolines after the link (scripts/rust-pac-rewrite.py).
 link_extra, PAC_RENAMES = [], {'_pthread_create': '_nmb_pac_pthread_create', '__tlv_atexit': '_nmb_pac_tlv_atexit',
-                               '_atexit': '_nmb_pac_atexit', '__dyld_register_func_for_add_image': '_nmb_pac_dyld_register_func_for_add_image',
+                               '_atexit': '_nmb_pac_atexit', '___cxa_atexit': '_nmb_pac_cxa_atexit',
+                               '__dyld_register_func_for_add_image': '_nmb_pac_dyld_register_func_for_add_image',
                                '__Unwind_Backtrace': '_nmb_pac_Unwind_Backtrace', '_dlsym': '_nmb_pac_dlsym'}
 if IOS27:
     objcopy = next(p for p in ['/opt/homebrew/opt/llvm/bin/llvm-objcopy', shutil.which('llvm-objcopy') or ''] if p and Path(p).exists())
@@ -85,7 +109,7 @@ exe = code_dir / 'NativeAdrenoMetal'
 # The OS image's .metallib paths (build/prime-list.txt, one per line), carried in the executable's __DATA,__primelist section as well: the
 # render server's sandbox may refuse to read the list file beside the bundle, and the plugin then primes from this copy (PrimeShaders.h).
 PRIME_LIST = ROOT / 'build/prime-list.txt'
-prime_section = [f'-Wl,-sectcreate,__DATA,__primelist,{PRIME_LIST}'] if PRIME_LIST.is_file() else []
+prime_section = [f'-Wl,-sectcreate,__DATA,__primelist,{PRIME_LIST}'] if PRIME_LIST.is_file() and not MACOS else []
 subprocess.run([*(['xcrun', 'clang++'] + base[2:]), '-std=c++17', '-fobjc-arc', '-Wno-deprecated-declarations', '-bundle',
                 '-I', ROOT / 'drivers/Adreno740', '-I', ROOT / 'kits/AdrenoPM4', '-I', VULKAN_INCLUDE, '-I', ROOT / 'build/turnip-smoke',
                 '-x', 'objective-c++', ROOT / 'drivers/AdrenoMetal/NativeAdrenoMetalPlugin.mm',
@@ -96,7 +120,7 @@ subprocess.run([*(['xcrun', 'clang++'] + base[2:]), '-std=c++17', '-fobjc-arc', 
                 *(['-F', f'{sdk}/System/Library/PrivateFrameworks', '-framework', 'IOGPU', '-framework', 'IOKit'] if MACOS else []), '-o', exe],
                check=True)
 if IOS27:
-    subprocess.run(['python3', ROOT / 'scripts/rust-pac-rewrite.py', exe, OUT / 'NativeAdrenoMetal.map', 'libadreno_metal_bridge_pac.a'],
+    subprocess.run([sys.executable, ROOT / 'scripts/rust-pac-rewrite.py', exe, OUT / 'NativeAdrenoMetal.map', 'libadreno_metal_bridge_pac.a'],
                    check=True)
 subprocess.run(['strip', '-x', exe], check=True)
 # The linker writes the debug symbols of the Rust bridge next to the executable; keep them beside the bundle, not in the image.
@@ -167,4 +191,6 @@ assert re.search(r'^Page size=4096$', detail, re.M)
 (OUT / 'trust.json').write_text(json.dumps(dict(cdhash=cdhash, daemon_cdhash=daemon_cdhash, turnip_cdhash=turnip_cdhash, bundle='NativeAdrenoMetal.bundle',
     executable_bytes=exe.stat().st_size, purpose='owner-built plugin and probe daemon; trusted only through an extra owner trust module'),
     indent=2) + '\n')
+if MACOS:
+    subprocess.run([sys.executable, ROOT / 'drivers/AdrenoMetal/tools/build-shader-cache-app.py', OUT], check=True)
 print('PASS: Adreno plugin bundle and probe daemon built and 4K-signed, CDHashes', cdhash, daemon_cdhash, turnip_cdhash)

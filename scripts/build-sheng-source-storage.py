@@ -12,6 +12,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from unixnu.util import tool
 import shutil
 import struct
 import subprocess
@@ -68,6 +69,7 @@ def main():
     parser.add_argument('--storage-source', type=Path)
     parser.add_argument('--policy-dir', type=Path,
                         help='Directory containing OS/ and SystemOS/ signed policies and verification.json')
+    parser.add_argument('--check-inputs', action='store_true', help='Validate policy and source inputs without compiling')
     args = parser.parse_args()
     tree = args.tree.resolve()
     device = (args.device or tree).resolve()
@@ -222,8 +224,14 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
                     if (directory / 'BootLatencyTrace.c').is_file()), None)
     if latency:
         sources.append(latency)
+    if args.check_inputs:
+        missing = [str(source) for source in sources if not source.is_file()]
+        if missing:
+            parser.error('source inputs missing: ' + ', '.join(missing))
+        print(f'Source storage inputs - {len(manifests)} policies - {len(sources)} sources - PASS')
+        return
     objects, inputs = [], {}
-    objcopy = shutil.which('llvm-objcopy') or '/opt/homebrew/opt/llvm/bin/llvm-objcopy'
+    objcopy = tool('llvm-objcopy')
     for source in sources:
         record = (bsd if source.name in bsd_sources else c) if source.suffix == '.c' else cpp
         output = out / (source.stem + '.o')
@@ -247,6 +255,10 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
     if latency:
         for name in ('BootLatencyStore.h','BootLatencyUnwind.h','BootLatencyTrace.h','BootLatencyFiles.h'):
             inputs[str(latency.with_name(name))] = build.sha(latency.with_name(name))
+    fairplay_diag = next((directory / 'FairPlayDiagExport.h' for directory in package_dirs
+                          if (directory / 'FairPlayDiagExport.h').is_file()), None)
+    if fairplay_diag:
+        inputs[str(fairplay_diag)] = build.sha(fairplay_diag)
     archive = out / 'libShengSourceStorage.a'
     archive.unlink(missing_ok=True)
     subprocess.run(['xcrun', 'ar', 'rcs', archive, *objects], check=True)

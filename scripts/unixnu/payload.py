@@ -27,6 +27,21 @@ def paths(ctx):
     return out, out / 'payload.img', out / 'payload.json'
 
 
+def begin_build(ctx):
+    out = paths(ctx)[0]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / '.build-pending').write_text('The latest payload build has not completed\n')
+
+
+def finish_build(ctx):
+    (paths(ctx)[0] / '.build-pending').unlink(missing_ok=True)
+
+
+def require_complete(ctx):
+    if (paths(ctx)[0] / '.build-pending').exists():
+        raise Error('the latest payload build did not complete; rerun unixnu build payload successfully before bootimg')
+
+
 def check_args(arguments):
     for value in arguments:
         # A value may hold ':' and '=' (exec-env=NAME:VAR=VALUE); no space, quote or shell character.
@@ -75,14 +90,25 @@ def check_native_root(kernel, arguments, vmm_present=False):
 
 
 def write_volume(stage, image, label, size_mib):
+    """Publish only a FAT volume whose complete file set was accepted by mtools."""
     for tool_name in ('mformat', 'mcopy'):
         tool(tool_name, 'brew install mtools')
-    image.unlink(missing_ok=True)
+    if size_mib < 1:
+        raise Error('payload size_mib must be positive')
+    image.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, MTOOLS_SKIP_CHECK='1', TZ='UTC')
     sectors = size_mib * 2048
-    run(['mformat', '-C', '-F', '-T', str(sectors), '-v', label, '-N', '53484e47', '-i', image, '::'], env=env, capture=True)
-    for entry in sorted(stage.iterdir()):
-        run(['mcopy', '-i', image, '-s', '-Q', '-m', entry, '::/'], env=env, capture=True)
+    # Cluster rounding, long filenames and FAT metadata are accounted for by
+    # mtools. A percentage of logical file sizes is not a filesystem limit.
+    with tempfile.TemporaryDirectory(prefix='.payload-', dir=image.parent) as scratch:
+        candidate = Path(scratch) / image.name
+        run(['mformat', '-C', '-F', '-T', str(sectors), '-v', label, '-N', '53484e47', '-i', candidate, '::'], env=env, capture=True)
+        try:
+            for entry in sorted(stage.iterdir()):
+                run(['mcopy', '-i', candidate, '-s', '-Q', '-m', entry, '::/'], env=env, capture=True)
+        except Error as error:
+            raise Error(f'cannot populate the {size_mib} MiB payload FAT volume; previous image retained: {error}') from error
+        candidate.replace(image)
 
 
 def skip_setup_seed(ctx, base, tool_path, tool_args=()):
@@ -221,9 +247,13 @@ def build(ctx, kernel=None):
                 raise Error(f'malformed text fixup in board.toml [payload] text_fixups: {fixup}')
             command += ['--text-fixup', fixup]
         run(command, cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-adt.log')
+    theme = (getattr(args, 'boot_menu_theme', None) or os.environ.get('UNIXNU_BOOT_MENU_THEME') or spec.get('boot_menu_theme') or 'default').lower()
+    if theme not in ('default', 'oc-like'):
+        raise Error(f'boot_menu_theme must be default or oc-like, got {theme!r}')
+    ui_block = f'[ui]\ntheme = "{theme}"\n' if theme != 'default' else ''
     initrd = 'initrd = "Payloads/scratch-data.img"\n' if data else ''
     loader = '' if spec.get('loader', 'firmware') == 'firmware' else '[[driver]]\npath = "Payloads/DarwinBoot.efi"\n'
-    config = (f'version = 1\n[boot]\ntimeout = {spec.get("timeout", 3)}\ndefault = "xnu"\n[kits]\nautoload = false\n{loader}'
+    config = (f'version = 1\n[boot]\ntimeout = {spec.get("timeout", 3)}\ndefault = "xnu"\n{ui_block}[kits]\nautoload = false\n{loader}'
               f'[[entry]]\nid = "xnu"\ntitle = "{spec.get("title", "UniXNU")}"\ntype = "xnu"\npath = "Payloads/kernel.macho"\n{initrd}'
               f'args = "{line}"\n')
     install = spec.get('install')
@@ -248,7 +278,7 @@ def build(ctx, kernel=None):
         os.utime(path, (EPOCH, EPOCH))
     size = int(spec.get('size_mib', 192))
     content = sum(p.stat().st_size for p in stage.rglob('*') if p.is_file())
-    if content > size * 1024 * 1024 * 0.95:
+    if content > size * 1024 * 1024:
         raise Error(f'the payload files take {content >> 20} MiB; raise size_mib (now {size}) in board.toml [payload]')
     write_volume(stage, image, spec.get('volume', 'UNIXNU')[:11], size)
     data_report = {'kernel_sha256': sha256_file(kernel), 'payload_kernel_sha256': sha256_file(payloads / 'kernel.macho'),

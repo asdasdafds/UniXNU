@@ -79,7 +79,38 @@ def checkout(path, pin):
     return False
 
 
+def make_prime_list(request, work, os_root):
+    paths, counts = set(), {}
+
+    def collect(mount, prefix):
+        command = [sys.executable, str(ROOT / 'scripts/list-metal-libraries.py'), str(mount), prefix]
+        return set(subprocess.check_output(command, text=True).splitlines())
+
+    for image in request['prime_images']:
+        if Path(image['image']).resolve() == Path(request['os_image']).resolve():
+            found = collect(os_root, image['prefix'])
+        else:
+            # Use a system mount point when the build output resides on an attached image.
+            with tempfile.TemporaryDirectory(prefix=f'unixnu-prime-{image["name"]}-') as scratch:
+                with os_mount(image['image'], Path(scratch)) as mount:
+                    found = collect(mount, image['prefix'])
+        counts[image['name']] = len(found)
+        paths.update(found)
+    if not paths:
+        raise SystemExit('No Metal libraries in the selected runtime images')
+    output = ROOT / 'build/prime-list.txt'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text('\n'.join(sorted(paths)) + '\n')
+    output.with_suffix('.json').write_text(json.dumps(dict(images=request['prime_images'], counts=counts,
+                                                        libraries=len(paths)), indent=2) + '\n')
+    print(f'Metal priming inventory: {len(paths)} paths, {counts}', flush=True)
+    return output
+
+
 def build_plugin(target):
+    translator = json.loads((ROOT / 'scripts/data/gpu-metal-vulkan-inputs.json').read_text())['translator']
+    checkout(ROOT / '.cache/gpu-reference/metal2vulkan', translator)
+    script('build-adreno-metal-bridge.py', '--target', target, '--manifest-only')
     pins = json.loads((ROOT / 'scripts/data/adreno-compiler-inputs.json').read_text())
     mesa = ROOT / '.cache/mesa-work'
     fresh = checkout(mesa, pins['mesa'])
@@ -87,8 +118,6 @@ def build_plugin(target):
         for patch in pins['patches']:
             run('git', '-C', mesa, 'apply', ROOT / patch)
     validate_recorded_patches(ROOT, mesa, pins)
-    translator = json.loads((ROOT / 'scripts/data/gpu-metal-vulkan-inputs.json').read_text())['translator']
-    checkout(ROOT / '.cache/gpu-reference/metal2vulkan', translator)
     venv = ROOT / '.cache/mesa-venv'
     if not (venv / 'bin/python').is_file():
         run(sys.executable, '-m', 'venv', venv)
@@ -96,7 +125,7 @@ def build_plugin(target):
     script('build-turnip-darwin.py', '--target', target)
     # Replay is a diagnostic capture from a host GPU simulation, not a runtime
     # dependency. Do not require unrelated test fixtures in a release build.
-    script('build-adreno-metal-plugin.py', '--target', target, '--no-replay')
+    script('build-adreno-metal-plugin.py', '--target', target, '--no-replay', '--reuse-bridge')
     return ROOT / 'build' / {'ios27': 'adreno-metal-plugin27', 'macos27': 'adreno-metal-plugin-macos27'}.get(target, 'adreno-metal-plugin')
 
 
@@ -236,6 +265,64 @@ def sign_launchd_cache(path):
                 detached_signature_sha256=hashlib.sha256(signature.read_bytes()).hexdigest())
 
 
+# The manual desktop invalidates rendered icons once per GPU build. The generation
+# is recorded only after both stores and service restart requests are handled.
+ICON_CACHE_FUNCTION = r"""restart_icon_services() {
+    for service in iconservicesd iconservicesagent; do
+        status=0
+        /usr/bin/pkill -TERM -x "$service" || status=$?
+        [ "$status" -le 1 ] || return "$status"
+    done
+}
+
+clear_stale_icon_caches() (
+    root=$1
+    build="$root/System/Library/Extensions/NativeAdrenoMetal.bundle/Contents/Resources/gpu-build.json"
+    [ -f "$build" ] || build="$root/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/Resources/gpu-build.json"
+    state="$root/private/var/db/unixnu"
+    marker="$state/icon-cache-build"
+    [ -f "$build" ] || exit 0
+    identity=$(/usr/bin/shasum -a 256 < "$build") || exit 1
+    [ "$identity" != "$(/bin/cat "$marker" 2>/dev/null)" ] || exit 0
+    [ ! -d "$marker" ] || exit 1
+    /bin/mkdir -p "$state" || exit 1
+    stamp=$(/usr/bin/mktemp "$state/.icon-cache-build.XXXXXXXX") || exit 1
+    trap '/bin/rm -f "$stamp"' EXIT
+    printf '%s\n' "$identity" > "$stamp" || exit 1
+
+    /bin/rm -rf "$root/Library/Caches/com.apple.iconservices.store" || exit 1
+    folders="$root/private/var/folders"
+    if [ -d "$folders" ]; then
+        for bucket in "$folders"/*; do
+            [ -d "$bucket" ] || continue
+            [ ! -L "$bucket" ] || continue
+            [ "${bucket##*/}" != "zz" ] || continue
+            [ -r "$bucket" ] && [ -x "$bucket" ] || exit 1
+            for sub in "$bucket"/*; do
+                [ -d "$sub" ] || continue
+                [ ! -L "$sub" ] || continue
+                [ -r "$sub" ] && [ -x "$sub" ] || exit 1
+                for target in "$sub/C/com.apple.iconservices" "$sub/C/com.apple.iconservices.store"; do
+                    [ -e "$target" ] || [ -L "$target" ] || continue
+                    /bin/rm -rf -- "$target" || exit 1
+                done
+            done
+        done
+    fi
+    restart_icon_services || exit 1
+    /bin/mv -f "$stamp" "$marker"
+)
+"""
+
+
+def icon_cache_job():
+    """Refresh icon stores on a manual desktop boot."""
+    command = ICON_CACHE_FUNCTION + (
+        '[ "$(/bin/cat /private/var/ngpu/test/share/manual-session 2>/dev/null)" = 1 ] || exit 0\n'
+        'clear_stale_icon_caches ""')
+    return dict(Label='org.unixnu.icon-cache.generation', RunAtLoad=True, ProgramArguments=['/bin/sh', '-c', command])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--request', type=Path, required=True)
@@ -255,8 +342,11 @@ def main():
                     script('make-data-seed.py', mount, seed, '--gib', str(request['data_gib']),
                            '--build', request['build'], *(['--skip-setup'] if request.get('skip_setup') else []))
                 if addon is None and want_addon:
+                    prime_list = make_prime_list(request, work, mount) if request['target'] == 'macos27' else None
                     plugin = build_plugin(request['target'])
                     extra = []
+                    if prime_list is not None:
+                        extra += ['--prime-list', prime_list]
                     for profile in request.get('wallpapers', []):
                         destination = work / profile
                         script('make-wallpaper-overlay.py', mount, destination, profile)
@@ -424,6 +514,30 @@ def main():
             addon = out / 'template-addon.bin'
             candidate.replace(addon)
         test_scripts = os.environ.get('UNIXNU_MACOS_TEST')
+        if request.get('target') == 'macos27' and addon is not None:
+            jobs = work / 'desktop-jobs'
+            jobs.mkdir()
+            command = ("source='/System/Library/Extensions/Shader Cache.app'; "
+                       "[ -d \"$source\" ] || source='/Library/GPUBundles/Shader Cache.app'; "
+                       "destination='/Applications/Shader Cache.app'; "
+                       '[ -d "$source" ] || exit 1; /bin/mkdir -p /Applications; '
+                       'if [ -L "$destination" ] || [ ! -e "$destination" ]; then '
+                       '/bin/ln -sfn "$source" "$destination"; fi')
+            (jobs / 'org.unixnu.shader-cache.install.plist').write_bytes(plistlib.dumps(dict(
+                Label='org.unixnu.shader-cache.install', RunAtLoad=True,
+                ProgramArguments=['/bin/sh', '-c', command]), fmt=plistlib.FMT_XML))
+            if not test_scripts:
+                (jobs / 'org.unixnu.icon-cache.generation.plist').write_bytes(
+                    plistlib.dumps(icon_cache_job(), fmt=plistlib.FMT_XML))
+            directories = ['Library/LaunchDaemons', jobs]
+            manual = work / 'desktop-share'
+            manual.mkdir()
+            (manual / 'manual-session').write_text('0\n' if test_scripts else '1\n')
+            directories += ['test/share', manual]
+            candidate = work / 'desktop-addon.bin'
+            script('addon-add-dir.py', addon, candidate, *directories)
+            addon = out / 'desktop-addon.bin'
+            candidate.replace(addon)
         if request.get('target') == 'macos27' and addon is not None and test_scripts:
             # Unattended testing only (never set for a release): UNIXNU_MACOS_TEST names a directory with daemon.sh (run as root at
             # boot) and/or agent.sh (run in the user's session after login). They go to /private/var/ngpu/test with a launchd job

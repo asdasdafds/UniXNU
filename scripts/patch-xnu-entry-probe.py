@@ -31,12 +31,12 @@ not match. Offsets are specific to the kernel built by build-xnu-4k-baseline.sh.
 """
 import argparse
 import os
-import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unixnu.util import tool
 
 ENTRY_VA = 0xFFFFFFF00B9D0488        # LC_UNIXTHREAD pc, `b start_first_cpu`
 START_FIRST_CPU = 0xFFFFFFF00B9D205C
@@ -49,28 +49,40 @@ CAVE_SIZE = 0x60
 CAVES = {1: 0xFFFFFFF00B9D0500, 2: 0xFFFFFFF00B9D0560, 3: 0xFFFFFFF00B9D05C0, 4: 0xFFFFFFF00B9D0620}
 TIMEBASE = 19200000
 
+# 24x24 px status square in the bottom-right corner (12px gap, 24px edge margin):
+# slot 0 (DarwinBoot green) at x=width-120, slot 1 (blue) at x=width-84, slot 2 (magenta) at x=width-48, y=height-48.
+# Fits in 22 insns (stage 1 = 92 B, stage 2 = 96 B == CAVE_SIZE) and clobbers only x1-x4, w6.
 PAINT = """
   ldr x1, [{args}, #0x28]
+  cbz x1, 2f
   ldr x2, [{args}, #0x38]
-  ldr x3, [{args}, #0x48]
-  mul x2, x2, x3
-  lsr x2, x2, #4
-  bic x2, x2, #7
-  mov x4, #{band}
-  mul x5, x2, x4
-  add x1, x1, x5
+  ldr x3, [{args}, #0x40]
+  ldr x4, [{args}, #0x48]
+  subs x3, x3, #{xoff}
+  b.lo 2f
+  subs x4, x4, #48
+  b.lo 2f
+  madd x1, x4, x2, x1
+  add x1, x1, x3, lsl #2
   movz w6, #{lo}
   movk w6, #{hi}, lsl #16
+  mov x4, #24
 1:
-  stp w6, w6, [x1], #8
-  subs x2, x2, #8
-  b.hi 1b
+  mov x3, #96
+3:
+  subs x3, x3, #4
+  str w6, [x1, x3]
+  b.ne 3b
+  add x1, x1, x2
+  subs x4, x4, #1
+  b.ne 1b
   dsb sy
+2:
 """
 
 SOURCES = {
-    1: ".text\n.global _start\n_start:\n" + PAINT.format(args='x0', band=1, lo='0x00FF', hi='0xFF00') + "  b target\n",
-    2: ".text\n.global _start\n_start:\n" + PAINT.format(args='x20', band=2, lo='0x00FF', hi='0xFFFF')
+    1: ".text\n.global _start\n_start:\n" + PAINT.format(args='x0', xoff=84, lo='0x00FF', hi='0xFF00') + "  b target\n",
+    2: ".text\n.global _start\n_start:\n" + PAINT.format(args='x20', xoff=48, lo='0x00FF', hi='0xFFFF')
        + "  msr SCTLR_EL1, x0\n  b target\n",
     3: """.text
 .global _start
@@ -135,12 +147,16 @@ _start:
 
 def kernel_symbols(kernel):
     """Address -> name for the kernel's symbols, from llvm-nm."""
-    nm = shutil.which('llvm-nm') or '/opt/homebrew/opt/llvm/bin/llvm-nm'
+    nm = tool('llvm-nm')
     table = {}
     for line in subprocess.run([nm, '-n', kernel], capture_output=True, text=True, check=True).stdout.splitlines():
         parts = line.split()
         if len(parts) == 3:
-            table.setdefault(int(parts[0], 16), parts[2])
+            try:
+                address = int(parts[0], 16)
+            except ValueError:
+                continue
+            table.setdefault(address, parts[2])
     return table
 
 
@@ -175,10 +191,10 @@ def assemble_c(source, va, workdir, symbols):
 
     The linker may start .text a little after VA (it keeps the ELF headers in front), so the
     load address is read back from the ELF and is what the caller must write the bytes to."""
-    clang = shutil.which('clang') or '/opt/homebrew/opt/llvm/bin/clang'
-    lld = shutil.which('ld.lld') or '/opt/homebrew/opt/llvm/bin/ld.lld'
-    objcopy = shutil.which('llvm-objcopy') or '/opt/homebrew/opt/llvm/bin/llvm-objcopy'
-    nm = shutil.which('llvm-nm') or '/opt/homebrew/opt/llvm/bin/llvm-nm'
+    clang = tool('clang')
+    lld = tool('ld.lld')
+    objcopy = tool('llvm-objcopy')
+    nm = tool('llvm-nm')
     # UNIXNU_UEFI is the Mu-Silicium checkout when the unixnu driver runs this script.
     font_dir = Path(os.environ.get('UNIXNU_UEFI') or ROOT / 'uefi-sheng') / 'Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib'
     if not (font_dir / 'Font.h').is_file():
@@ -207,7 +223,7 @@ def assemble_c(source, va, workdir, symbols):
                     *definitions, f'-I{font_dir}', '-c', source, '-o', obj], check=True)
     script = workdir / 'panic.ld'
     script.write_text('SECTIONS { . = %#x; .text : { *(.text.a_entry) *(.text.a_common) *(.text*) *(.rodata*) } /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.ARM.*) } }\n' % va)
-    size = shutil.which('llvm-size') or '/opt/homebrew/opt/llvm/bin/llvm-size'
+    size = tool('llvm-size')
     sizes = subprocess.run([size, '--format=berkeley', obj], capture_output=True, text=True, check=True).stdout.splitlines()[-1].split()
     if int(sizes[1]) or int(sizes[2]):
         # The code runs from the kernel's read-only text: a global would fault on its first store.
@@ -215,7 +231,7 @@ def assemble_c(source, va, workdir, symbols):
     subprocess.run([lld, '-T', script, '-e', 'panic_screen', obj, '-o', elf], check=True)
     # Only .text: a plain binary dump would start at the ELF headers kept in front of it.
     subprocess.run([objcopy, '-O', 'binary', '-j', '.text', elf, binary], check=True)
-    readelf = shutil.which('llvm-readelf') or '/opt/homebrew/opt/llvm/bin/llvm-readelf'
+    readelf = tool('llvm-readelf')
     load = None
     for line in subprocess.run([readelf, '-S', elf], capture_output=True, text=True, check=True).stdout.splitlines():
         parts = line.replace('[', ' ').replace(']', ' ').split()
@@ -235,7 +251,7 @@ def assemble_c(source, va, workdir, symbols):
 
 def panic_common_entry(workdir, code, load):
     """Resolve the real alternate entry and verify its distinct argument ABI."""
-    nm = shutil.which('llvm-nm') or '/opt/homebrew/opt/llvm/bin/llvm-nm'
+    nm = tool('llvm-nm')
     names = {parts[2]: int(parts[0], 16)
              for line in subprocess.check_output([nm, workdir / 'panic.elf'], text=True).splitlines()
              if len(parts := line.split()) == 3}
@@ -344,9 +360,9 @@ def branch(from_va, to_va):
 def assemble(source, va, symbols, workdir):
     asm, obj, elf, binary = (workdir / name for name in ('cave.S', 'cave.o', 'cave.elf', 'cave.bin'))
     asm.write_text(source)
-    clang = shutil.which('clang') or '/opt/homebrew/opt/llvm/bin/clang'
-    lld = shutil.which('ld.lld') or '/opt/homebrew/opt/llvm/bin/ld.lld'
-    objcopy = shutil.which('llvm-objcopy') or '/opt/homebrew/opt/llvm/bin/llvm-objcopy'
+    clang = tool('clang')
+    lld = tool('ld.lld')
+    objcopy = tool('llvm-objcopy')
     subprocess.run([clang, '--target=aarch64-none-elf', '-c', asm, '-o', obj], check=True)
     subprocess.run([lld, f'-Ttext={va:#x}', *[f'--defsym={name}={value:#x}' for name, value in symbols.items()], '-e', '_start', obj, '-o', elf], check=True)
     subprocess.run([objcopy, '-O', 'binary', elf, binary], check=True)
@@ -361,6 +377,7 @@ def main():
     parser.add_argument('--reset-before', action='store_true', help='reset at the call site before invoking SYMBOL (requires --reset-after)')
     parser.add_argument('--panic-screen', action='store_true', help='draw panic() messages on the screen')
     parser.add_argument('--no-reset', action='store_true', help='no reset probe at all')
+    parser.add_argument('--watchdog-wait', action='store_true', help='wait at kernel entry for the firmware watchdog, with a timed PSCI fallback')
     parser.add_argument('--occurrence', type=int, default=1, help='which call to SYMBOL (1 = first)')
     parser.add_argument('--in', dest='function', default='_arm_init', help='function that makes the call (default _arm_init)')
     args = parser.parse_args()
@@ -368,6 +385,47 @@ def main():
         raise SystemExit('--reset-before requires --reset-after')
     data = bytearray(args.kernel.read_bytes())
     load_segments(data)
+    if args.watchdog_wait:
+        if not 1 <= args.reset_delay <= 3600:
+            parser.error('--watchdog-wait requires --reset-delay in 1..3600')
+        entry = unixthread_pc(data)
+        cave = entry + 4
+        offset = file_offset(cave)
+        if struct.unpack_from('<I', data, file_offset(entry))[0] >> 26 != 0b000101:
+            raise SystemExit('Require the branch-only kernel entry')
+        source = f'''.text
+.global _start
+_start:
+  mrs x1, cntpct_el0
+  mrs x2, cntfrq_el0
+  mov x3, #{args.reset_delay}
+  madd x2, x2, x3, x1
+1:
+  isb
+  mrs x1, cntpct_el0
+  cmp x1, x2
+  b.lo 1b
+  movz w0, #0x0009
+  movk w0, #0x8400, lsl #16
+  mov x1, xzr
+  mov x2, xzr
+  mov x3, xzr
+  smc #0
+2:
+  wfe
+  b 2b
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            code = assemble(source, cave, {}, Path(tmp))
+        if len(code) > 0x100:
+            raise SystemExit('Watchdog probe exceeds the entry padding')
+        if len(data[offset:offset + len(code)]) != len(code) or any(data[offset:offset + len(code)]):
+            raise SystemExit('Kernel entry padding must be empty across the watchdog probe')
+        data[offset:offset + len(code)] = code
+        struct.pack_into('<I', data, file_offset(entry), branch(entry, cave))
+        args.kernel.write_bytes(data)
+        print(f'Watchdog wait at kernel entry; PSCI fallback after {args.reset_delay}s')
+        return
     kernel_names = rebase(args.kernel, data)
 
     def word(va):

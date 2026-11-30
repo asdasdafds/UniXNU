@@ -10,7 +10,7 @@ legacy_page = "preserve"
 soc = "SM8550"
 summary = "[Implementation and evidence by area](/devices/sheng)"
 repository_id = 1425469865
-revision = "e8937177309d88c93b305a57bad147fd5fac8a86"
+revision = "279a5668eb4268dfbdc4f9ec607c4edb84263460"
 board = "sheng"
 os_profile = "ipados-27.0.1-24A446"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
@@ -55,10 +55,25 @@ legacy_page = "preserve"
 soc = "SM8250"
 summary = "Format 2 board, DTS and SM8250 shared support; kernel and image integration pending"
 repository_id = 1432549428
-revision = "30021c115f0400628216d0cac039ccbc11f9f24b"
+revision = "e4f9243be178bb6af46feef63e8b05019cefb65b"
 board = "alioth"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "ShengHidInput", "VirtioMmioBlock", "RamBlock", "GopFramebuffer", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "QcomXnuUsbDebug", "ArmSmmu4K", "Adreno650", "AdrenoPM4", "AdrenoFirmware"]
+record_state = "available"
+
+[[device]]
+name = "alioth-bangbang0822"
+repository = "bangbang0822/UniXNU-alioth"
+title = "Xiaomi Redmi K40 (alioth, M2012K11AC) (bangbang0822)"
+title_zh = "Xiaomi Redmi K40 (alioth, M2012K11AC) (bangbang0822)"
+format = 2
+legacy_page = "link"
+repository_id = 1455703331
+revision = "24b276246b62113af022a2bc2601b58ed710e31f"
+board = "alioth"
+soc = "SM8250"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "ShengHidInput", "VirtioMmioBlock", "RamBlock", "GopFramebuffer", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "QcomXnuUsbDebug", "ArmSmmu4K", "Adreno650", "AdrenoPM4", "AdrenoFirmware", "Ath12kWifi"]
 record_state = "available"
 
 [[device]]
@@ -115,14 +130,13 @@ title = "Xiaomi Redmi K40 (alioth, M2012K11AC) (yang232138)"
 title_zh = "Xiaomi Redmi K40 (alioth, M2012K11AC) (yang232138)"
 format = 2
 legacy_page = "link"
-repository_id = 1432816554
-revision = "57a1bf7f42cd29e022818da8a213578823625f19"
+repository_id = 1459384444
+revision = "e4f9243be178bb6af46feef63e8b05019cefb65b"
 board = "alioth"
 soc = "SM8250"
 os_profile = "ipados-17.7.11-21H461"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "VirtioMmioBlock", "RamBlock", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState"]
-record_state = "invalid"
-record_error = "yang232138/UniXNU-alioth: components without an area: ['AppleKeyStoreState', 'RamBlock', 'ShengUfs', 'VerifiedRoot', 'VirtioMmioBlock']"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "ShengHidInput", "VirtioMmioBlock", "RamBlock", "GopFramebuffer", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "QcomXnuUsbDebug", "ArmSmmu4K", "Adreno650", "AdrenoPM4", "AdrenoFirmware"]
+record_state = "available"
 
 [[device]]
 name = "alphaplus"
@@ -192,6 +206,36 @@ board = "andromeda"
 soc = "SM8150"
 
 [[device]]
+name = "apollo"
+repository = "Pistachio-Project/UniXNU-apollo"
+title = "Xiaomi Mi 10T / Mi 10T Pro / Redmi K30S Ultra (apollo), SM8250"
+title_zh = "Xiaomi Mi 10T / Mi 10T Pro / Redmi K30S Ultra (apollo), SM8250"
+format = 2
+legacy_page = "link"
+repository_id = 1455670404
+revision = "a7efc0c292d341772ee8d30072ce11b3fe2dafb4"
+board = "apollo"
+soc = "SM8250"
+os_profile = "ios-16.5-20F66"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "RamBlock", "AppleKeyStoreState"]
+record_state = "available"
+
+[[device]]
+name = "apollo-ehgemus"
+repository = "Ehgemus/UniXNU-apollo"
+title = "Xiaomi Mi 10T / Mi 10T Pro / Redmi K30S Ultra (apollo), SM8250 (Ehgemus)"
+title_zh = "Xiaomi Mi 10T / Mi 10T Pro / Redmi K30S Ultra (apollo), SM8250 (Ehgemus)"
+format = 2
+legacy_page = "link"
+repository_id = 1456004565
+revision = "a7efc0c292d341772ee8d30072ce11b3fe2dafb4"
+board = "apollo"
+soc = "SM8250"
+os_profile = "ios-16.5-20F66"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "RamBlock", "AppleKeyStoreState"]
+record_state = "available"
+
+[[device]]
 name = "asteroids"
 repository = "rootstockos/UniXNU-asteroids"
 title = "Nothing Phone (3a) (asteroids)"
@@ -208,6 +252,21 @@ components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "RamBlock", "XnuPrelink"
 record_state = "available"
 
 [[device]]
+name = "asteroids-filipnavara"
+repository = "filipnavara/UniXNU-asteroids"
+title = "Nothing Phone (3a) (filipnavara)"
+title_zh = "Nothing Phone (3a) (filipnavara)"
+format = 2
+legacy_page = "link"
+repository_id = 1455445872
+revision = "9f07af3b0bb431a01de12ab92f531619a7104083"
+board = "asteroids"
+soc = "SM7635"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "RamBlock", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "QcomGeniSpi", "AdrenoPM4", "ArmSmmu4K", "AdrenoFirmware", "Adreno740", "ShengUfs", "ShengHidInput", "Sm7635Platform", "QcomPmicRtc"]
+record_state = "available"
+
+[[device]]
 name = "aston"
 repository = "MoyuZJ912/UniXNU-aston"
 title = "OnePlus Ace 3 PJE110"
@@ -215,7 +274,7 @@ title_zh = "OnePlus Ace 3 PJE110"
 format = 2
 legacy_page = "link"
 repository_id = 1449922753
-revision = "d03c2c99895d639d03b27c889306d4d5d966071e"
+revision = "b8832d72e731349c948e82f68c8fbdfc9501ae1d"
 board = "aston"
 soc = "SM8550"
 os_profile = "ios-27.0.1-24A446"
@@ -255,6 +314,21 @@ record_state = "invalid"
 record_error = "Unescaped '\\' in a string (at line 30, column 317)"
 
 [[device]]
+name = "bluejay"
+repository = "tuxmanxd/UniXNU-bluejay"
+title = "Google Pixel 6a (Tensor G1)"
+title_zh = "Google Pixel 6a (Tensor G1)"
+format = 2
+legacy_page = "link"
+repository_id = 1458025288
+revision = "3b0c11f78352d3399d1c603d951a6fcbebca2ab7"
+board = "bluejay"
+soc = "GS101"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer"]
+record_state = "available"
+
+[[device]]
 name = "braveark"
 repository = "tattwamashi/UniXNU-braveark"
 title = "Brave Ark tablet (braveark)"
@@ -288,7 +362,7 @@ title_zh = "OnePlus Pad Pro (OPD2404), Snapdragon 8 Gen 3 (huohua135)"
 format = 1
 legacy_page = "link"
 repository_id = 1454071566
-revision = "2b7a635aac1eaa925c6ee3e73285bd1da2d3c7b7"
+revision = "77a0bc5056aca145fede934100b08b73f25ca61c"
 board = "caihong"
 soc = "SM8650"
 
@@ -369,7 +443,7 @@ title_zh = "Xiaomi Mi 9 (c0der88)"
 format = 1
 legacy_page = "link"
 repository_id = 1441436437
-revision = "7c7ef49cefa0efa008149e194792516efb6ab5ce"
+revision = "b8e8cb2a72490785eaab42881fb865fb25ded1da"
 board = "cepheus"
 soc = "SM8150"
 
@@ -407,7 +481,7 @@ legacy_page = "preserve"
 soc = "MSM8998"
 summary = "Root, PID 1 and RAM Data; watchdogd SIGTRAP under investigation"
 repository_id = 1429226388
-revision = "3a10e39c01edb0bae551686df08bdd9f223627a3"
+revision = "199a50c23e5bcd7832c6080bfc498927ed76a254"
 board = "cheeseburger"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "VerifiedRoot", "RamBlock"]
@@ -421,7 +495,7 @@ title_zh = "OnePlus 5 (lss717)"
 format = 1
 legacy_page = "link"
 repository_id = 1429591498
-revision = "1828cd931e98e2e51f9a12e04376521d531dea63"
+revision = "481fcfe73a1e73ed9c9bb7eef6ceb7ddffe3ce91"
 board = "cheeseburger"
 soc = "MSM8998"
 
@@ -472,7 +546,7 @@ legacy_page = "preserve"
 soc = "SDM660"
 summary = "eMMC-backed mockfs root and EL0 test init; APFS probes in development"
 repository_id = 1431566463
-revision = "60b283af781f7e5955dc3b52373f606111e00f44"
+revision = "be92441e4b35864ed2ee2d9ba2a6f92e416aa229"
 board = "clover"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
@@ -514,11 +588,11 @@ title_zh = "Xiaomi 12 (cupid)"
 format = 2
 legacy_page = "link"
 repository_id = 1449301723
-revision = "2ddaf9b7e5c7e19a188f0394c3603e20c5371cd1"
+revision = "ab8d7e9e7e93aa05febc059a6916cbdfbfcab5cb"
 board = "cupid"
 soc = "SM8450"
-os_profile = "ios-26.5.2-23F84"
-components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+os_profile = "ios-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock"]
 record_state = "available"
 
 [[device]]
@@ -529,11 +603,11 @@ title_zh = "Xiaomi 12 (cupid) (lengcece)"
 format = 2
 legacy_page = "link"
 repository_id = 1451382930
-revision = "991c8d1cbe49e2422a3ebf12f410470a5e0a31a4"
+revision = "02f2ee2ebf3091da2f6b89ae496f8e24b66b10c7"
 board = "cupid"
 soc = "SM8450"
 os_profile = "ios-27.0.1-24A446"
-components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock"]
 record_state = "available"
 
 [[device]]
@@ -617,6 +691,21 @@ record_state = "invalid"
 record_error = "moeshin/UniXNU-dada2: device.name must match board.toml"
 
 [[device]]
+name = "dagu"
+repository = "wayyoungboy/UniXNU-dagu"
+title = "Xiaomi Pad 5 Pro 12.4 (dagu), China-region Wi-Fi model 22081281AC, SM8250-AC, iPadOS 17.7.11 / arm64 target"
+title_zh = "Xiaomi Pad 5 Pro 12.4 (dagu), China-region Wi-Fi model 22081281AC, SM8250-AC, iPadOS 17.7.11 / arm64 target"
+format = 2
+legacy_page = "link"
+repository_id = 1455339131
+revision = "f8d638e3dd419c1e160d191d55e751808f3d5884"
+board = "dagu"
+soc = "SM8250-AC"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
 name = "dali"
 repository = "localhosts-A/UniXNU-Dali"
 title = "Redmi K80 Ultra (dali)"
@@ -630,6 +719,18 @@ revision = "1a9738d2ee37dbe1b73f1b2ff3134426a89d82f9"
 board = "dali"
 
 [[device]]
+name = "dali-emptinens"
+repository = "emptinens/UniXNU-klimt"
+title = "REDMI K80 Ultra — single-core XNU early boot (emptinens)"
+title_zh = "REDMI K80 Ultra — single-core XNU early boot (emptinens)"
+format = 1
+legacy_page = "link"
+repository_id = 1457730343
+revision = "3e8ea73ba2ad38c9e3f6b25443cc22274db8c056"
+board = "dali"
+soc = "MT6991"
+
+[[device]]
 name = "dandelion"
 repository = "licg89/UniXNU-dandelion"
 title = "Redmi 9A (dandelion)"
@@ -639,10 +740,10 @@ legacy_page = "preserve"
 soc = "MT6765"
 summary = "Early bring-up; UEFI port in progress"
 repository_id = 1428028721
-revision = "b74625d907696e2e340006998b20f1fd28db68bf"
+revision = "ca78e789f95709751e97f9fefc4e0695e26cb226"
 board = "dandelion"
 os_profile = "ipados-17.7.11-21H461"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "VerifiedRoot", "VirtioMmioBlock"]
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "AppleKeyStoreState", "VerifiedRoot", "VirtioMmioBlock", "VirtioMmioBlock", "GopFramebuffer"]
 record_state = "invalid"
 record_error = "licg89/UniXNU-dandelion/configuration: invalid status"
 
@@ -682,7 +783,7 @@ title_zh = "Redmi K50 Ultra (diting/SM8475): UniXNU bring-up from the Pong basel
 format = 2
 legacy_page = "link"
 repository_id = 1447216879
-revision = "62ff5bae93fb040f7d80a42f9187c3968d643249"
+revision = "22875f514e73c84ef464989b58d0cd63dcf3de5b"
 board = "diting"
 soc = "SM8475"
 os_profile = "ipados-18.7.10-22H374"
@@ -697,11 +798,27 @@ title_zh = "Redmi K50 Ultra (diting/SM8475): UniXNU bring-up from the Pong basel
 format = 2
 legacy_page = "link"
 repository_id = 1453419485
-revision = "b3bac8f2e2c42567a232f9d50627395a88399144"
+revision = "2939b63c4ad4de7ab059d26bfca86557a4a314b6"
 board = "diting"
 soc = "SM8475"
 os_profile = "ipados-18.7.10-22H374"
-components = ["PongPlatform24", "XnuPrelink"]
+components = ["DitingPlatform24", "XnuPrelink"]
+record_state = "invalid"
+record_error = "dddqmmx/UniXNU-diting/services213-gpu-colour-observation-paused: verification evidence needs a command"
+
+[[device]]
+name = "diting-hh233z"
+repository = "hh233z/UniXNU-diting"
+title = "Redmi K50 Ultra (diting/SM8475): UniXNU bring-up from the Diting baseline (hh233z)"
+title_zh = "Redmi K50 Ultra (diting/SM8475): UniXNU bring-up from the Diting baseline (hh233z)"
+format = 2
+legacy_page = "link"
+repository_id = 1455079183
+revision = "a16c5054bdf9877facf6596158dded26197dd839"
+board = "diting"
+soc = "SM8475"
+os_profile = "ipados-18.7.10-22H374"
+components = ["DitingPlatform24", "XnuPrelink"]
 record_state = "available"
 
 [[device]]
@@ -712,13 +829,12 @@ title_zh = "Xiaomi Redmi Pad Pro (dizi); ruan unverified"
 format = 2
 legacy_page = "link"
 repository_id = 1434414153
-revision = "cb1a33748b01016cce683b5dccbc7c5c410bd42b"
+revision = "87bcefbff7bc922b74ececd4c04e5331dc353317"
 board = "dizi"
 soc = "SM7435"
 os_profile = "ipados-17.7.11-21H461"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "GopFramebuffer", "QcomGeniSpi", "XnuPrelink", "DarwinBoot"]
-record_state = "invalid"
-record_error = "vildangil/UniXNU-Dizi-Ruan: device.name must match board.toml"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "GopFramebuffer", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
 
 [[device]]
 name = "dodge"
@@ -728,11 +844,26 @@ title_zh = "OnePlus 13 CPH2653: iPhone iOS 16 source preparation"
 format = 2
 legacy_page = "link"
 repository_id = 1452298736
-revision = "c789270726a971264b2095fdc5c9190290b19611"
+revision = "6a527866e43734680f3b92ec7445d3d518ca70cd"
 board = "dodge"
 soc = "SM8750"
 os_profile = "ios-16.7.16-20H392"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
+name = "dodge-biaogo"
+repository = "Biaogo/UniXNU-dodge"
+title = "OnePlus 13 / dodge / PJZ110: format 2 port (Biaogo)"
+title_zh = "OnePlus 13 / dodge / PJZ110: format 2 port (Biaogo)"
+format = 2
+legacy_page = "link"
+repository_id = 1461608519
+revision = "e9f298d0c6b66a7aa22eca1a3c2852227dfff309"
+board = "dodge"
+soc = "SM8750"
+os_profile = "ipados-17.7.11-21H461"
+components = ["BootProgress", "NativeAES", "Adreno830", "AdrenoNext", "NativeKeyStoreEvents", "NativeMobileDisplay", "NativeRamBlock", "NativeUfs", "NativeVirtioBlock", "PaganiArmCpu", "PaganiArmDTPlatform", "PaganiDarwinBoot", "ShengPlatformPower", "Stage7Probe", "NativePrelink", "PaganiVerifiedRoot", "Sm8750Platform", "PaganiInput", "PaganiPanel", "QcomGeniSpi"]
 record_state = "available"
 
 [[device]]
@@ -745,7 +876,7 @@ legacy_page = "preserve"
 soc = "crosvm-gunyah"
 summary = "iPadOS 17 home screen; Metal widgets and icons; keychain and Bluetooth; virtio-net works"
 repository_id = 1428005836
-revision = "77bb46b37eda15a12dd351c136e7aca18a7580d2"
+revision = "c4b6a7ad5c3885b15dbc8f672aa5acaea0d2cd7c"
 board = "droidvm"
 
 [[device]]
@@ -810,11 +941,12 @@ legacy_page = "preserve"
 soc = "SM8750P"
 summary = "Firmware hardware checks and prelinked XNU host build; XNU boot pending"
 repository_id = 1432522092
-revision = "c7fae2baaaad4be7406de3691a4e79cc5cc48664"
+revision = "85478174b22ef74d0eb62c77f76f663d8341d89b"
 board = "elden"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
-record_state = "available"
+record_state = "invalid"
+record_error = "jerry-2009/UNIXNU_elden/network-initialization: inputs requires concrete entries"
 
 [[device]]
 name = "elden-tay0123"
@@ -824,7 +956,7 @@ title_zh = "Lenovo Legion Y700 Gen 4 (TAY0123)"
 format = 2
 legacy_page = "link"
 repository_id = 1452101286
-revision = "469e5a41d5ecf4b580003a01a0be67b1b3209fe7"
+revision = "fdd0265b75040bbf764b839bc96e90431b6a5b0b"
 board = "elden"
 soc = "SM8750P"
 os_profile = "ipados-17.7.11-21H461"
@@ -839,7 +971,7 @@ title_zh = "Lenovo Legion Y700 Gen 4 (zenkernelsam)"
 format = 2
 legacy_page = "link"
 repository_id = 1441643614
-revision = "bf431764497b1f1d85d920a415050d998a0ba0de"
+revision = "26fab31193c814c793a5fa1c4d10f1b6dc7b2602"
 board = "elden"
 soc = "SM8750P"
 os_profile = "ipados-17.7.11-21H461"
@@ -880,11 +1012,11 @@ title_zh = "OnePlus 6 (A6003), 8 GB RAM / 128 GB storage, arm64 only (no FEAT_PA
 format = 2
 legacy_page = "link"
 repository_id = 1448361516
-revision = "a89c29d14ace416dd3fecff4880b16d4bace4233"
+revision = "be6d48abe8e9a4604980db220ae57e36f5f001d3"
 board = "enchilada"
 soc = "SDM845"
 os_profile = "ios-16.7.16-20H392"
-components = ["ArmCpu", "ArmDTPlatform", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "VerifiedRoot", "GopFramebuffer", "ArmSmmu4K"]
+components = ["ArmCpu", "ArmDTPlatform", "XnuPrelink", "DarwinBoot", "RamBlock", "VerifiedRoot", "GopFramebuffer", "ArmSmmu4K"]
 record_state = "available"
 
 [[device]]
@@ -895,7 +1027,7 @@ title_zh = "OnePlus 6 (keyfan)"
 format = 1
 legacy_page = "link"
 repository_id = 1436681571
-revision = "48327a35465b2ce18200d2f17fa083864cd891ab"
+revision = "32ef4259a3c06cca1debe991e06836950f95e949"
 board = "enchilada"
 soc = "SDM845"
 
@@ -907,7 +1039,7 @@ title_zh = "OnePlus 6 (rou2ter)"
 format = 1
 legacy_page = "link"
 repository_id = 1445284140
-revision = "008819dedb68292314c29cae8dd4cb776d866180"
+revision = "2e04b79eb872eeb7aeab8bfbb907586cc387d077"
 board = "enchilada"
 soc = "SDM845"
 
@@ -1031,7 +1163,7 @@ legacy_page = "preserve"
 soc = "SM8850"
 summary = "Early port with S1 to S6 diagnostics; no hardware result"
 repository_id = 1429639757
-revision = "bb056596ef52dd6982a6109f92cd25d9a053b349"
+revision = "fb06775a686abbf5cfdbd285f0438e9fabafe93d"
 board = "fairlady"
 
 [[device]]
@@ -1115,6 +1247,22 @@ components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoo
 record_state = "available"
 
 [[device]]
+name = "fuxi-hannana-26"
+repository = "hannana-26/unixnu-fuxi"
+title = "Xiaomi 13 (hannana-26)"
+title_zh = "Xiaomi 13 (hannana-26)"
+format = 2
+legacy_page = "link"
+repository_id = 1452337497
+revision = "4d6199964e91a69313f60ed60db4a69e9c34b18f"
+board = "fuxi"
+soc = "SM8550"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "QcomGeniSpi", "FuxiFtsTouch", "VirtioMmioBlock", "RamBlock", "VerifiedRoot", "AppleKeyStoreState", "GopFramebuffer", "Adreno740", "AdrenoMetal"]
+record_state = "invalid"
+record_error = "hannana-26/unixnu-fuxi/storage: implemented work needs evidence"
+
+[[device]]
 name = "fuxi-hanzi123-bilp"
 repository = "hanzi123-bilp/unixnu-fuxi"
 title = "Xiaomi 13 (hanzi123-bilp)"
@@ -1125,6 +1273,21 @@ repository_id = 1428346311
 revision = "d12c0585c7c82941c17e4af6bace12dc46953c85"
 board = "fuxi"
 soc = "SM8550"
+
+[[device]]
+name = "fuxi-kashewaro"
+repository = "kashewaro/unixnu-fuxi"
+title = "Xiaomi 13 (kashewaro)"
+title_zh = "Xiaomi 13 (kashewaro)"
+format = 2
+legacy_page = "link"
+repository_id = 1457659237
+revision = "4e859e8be1a0fb637343fd435bd67805a6d5730c"
+board = "fuxi"
+soc = "SM8550"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "QcomGeniSpi", "FuxiFtsTouch"]
+record_state = "available"
 
 [[device]]
 name = "fuxi-kerfand"
@@ -1161,7 +1324,7 @@ title_zh = "Xiaomi 13 (ljhhkx529)"
 format = 2
 legacy_page = "link"
 repository_id = 1431070961
-revision = "b4d1c207025195d769cb3232825691a84794b41d"
+revision = "b77facd2b9e5a1b3d228537c4b9cb8e854080e4b"
 board = "fuxi"
 soc = "SM8550"
 os_profile = "ipados-17.7.11-21H461"
@@ -1267,6 +1430,21 @@ record_state = "invalid"
 record_error = "UNIXNU-FUXI/unixnu-fuxi/storage: implemented work needs evidence"
 
 [[device]]
+name = "fuxi-xrc111"
+repository = "XRC111/unixnu-fuxi"
+title = "Xiaomi 13 (XRC111)"
+title_zh = "Xiaomi 13 (XRC111)"
+format = 2
+legacy_page = "link"
+repository_id = 1455284703
+revision = "e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a"
+board = "fuxi"
+soc = "SM8550"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "QcomGeniSpi", "FuxiFtsTouch", "ShengUfs"]
+record_state = "available"
+
+[[device]]
 name = "fuxi-xyvern08371"
 repository = "Xyvern08371/UniXNU-sheng"
 title = "Xiaomi 13 (SM8550) (Xyvern08371)"
@@ -1298,13 +1476,44 @@ title_zh = "Gree G0245D (格力手机·色界)"
 format = 2
 legacy_page = "link"
 repository_id = 1450012528
-revision = "c4a44fa3588e49ed5fd9df9eba2ef2adfc7ca992"
+revision = "d8753ab5836ab724615b7c01cb1d09cb7a474a31"
 board = "g0245d"
 soc = "msm8996"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "NativeUfs8996", "Blsp8996", "Adreno530", "Msm8996Platform"]
 record_state = "invalid"
 record_error = "midopix/UniXNU-g0245d: device.soc must match board.toml"
+
+[[device]]
+name = "g0245d-midopix"
+repository = "midopix/UniXNU-g0245d-ios"
+title = "Gree G0245D (格力手机·色界) (midopix)"
+title_zh = "Gree G0245D (格力手机·色界) (midopix)"
+format = 2
+legacy_page = "link"
+repository_id = 1463757566
+revision = "2fbab66b4224305115a3a661f44cfb9add260069"
+board = "g0245d"
+soc = "msm8996"
+os_profile = "ios-16.5-20F66"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "invalid"
+record_error = "midopix/UniXNU-g0245d-ios: device.soc must match board.toml"
+
+[[device]]
+name = "g0345d"
+repository = "Yuanchu000I/UniXUN-g0345d"
+title = "Gree G0345D (格力手机 G3)"
+title_zh = "Gree G0345D (格力手机 G3)"
+format = 2
+legacy_page = "link"
+repository_id = 1459530739
+revision = "53ce24cd0e727914f4e25f32b44815cd00885774"
+board = "g0345d"
+soc = "msm8996"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "NativeUfs8996", "Blsp8996", "Adreno530", "Msm8996Platform"]
+record_state = "available"
 
 [[device]]
 name = "garnet"
@@ -1396,7 +1605,7 @@ title_zh = "Samsung Galaxy Tab A7 10.4 (2020) (gta4lunix)"
 format = 2
 legacy_page = "link"
 repository_id = 1438898459
-revision = "bc3e47c0cd516dda23296a1e235e6a6125885f05"
+revision = "135a3ad04178a9a2d4c1d74aa54ac8b170597aed"
 board = "gta4l"
 soc = "SM6115"
 os_profile = "ipados-17.7.11-21H461"
@@ -1416,6 +1625,21 @@ board = "gta4l"
 soc = "SM6115"
 
 [[device]]
+name = "gtaxllte"
+repository = "ahmedraafat-official/UniXNU-gtaxllte"
+title = "Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
+title_zh = "Samsung Galaxy Tab A 10.1 (2016) LTE (SM-T585)"
+format = 2
+legacy_page = "link"
+repository_id = 1458328736
+revision = "6c5f5fa313391ce51543ffc41736827f045d3ac2"
+board = "gtaxllte"
+soc = "Exynos 7870"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer"]
+record_state = "available"
+
+[[device]]
 name = "gts7xlwifi"
 repository = "rui12366B/UniXNU-gts7xlwifi"
 title = "Samsung Galaxy Tab S7+ Wi-Fi (SM-T970, gts7xlwifi): iPadOS desktop, 8 cores, GPU, touch, USB console, battery"
@@ -1431,17 +1655,33 @@ components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "VirtioMmioB
 record_state = "available"
 
 [[device]]
+name = "gts9u"
+repository = "CyberK1911/UniXNU-gts9u"
+title = "Samsung Galaxy Tab S9 Ultra 5G"
+title_zh = "Samsung Galaxy Tab S9 Ultra 5G"
+format = 1
+legacy_page = "link"
+repository_id = 1455395842
+revision = "e8a7756e23ae0fb9362565fddc73700b0c58c017"
+board = "gts9u"
+soc = "SM8550"
+
+[[device]]
 name = "gts9uwifi"
-repository = "zc47796741-pixel/UniXNU-gts9uwifi"
+repository = "Zc4777/UniXNU-gts9uwifi"
 title = "Samsung Galaxy Tab S9 Ultra Wi-Fi (gts9uwifi)"
 title_zh = "三星 Galaxy Tab S9 Ultra Wi-Fi（gts9uwifi）"
-format = 1
+format = 2
 legacy_page = "preserve"
 soc = "SM8550"
 summary = "Device repository; status not documented"
 repository_id = 1429684961
-revision = "2c6f1090dcf6ddfa7a723469b8e63e2de033110a"
+revision = "c84faea3eade3966c8f5a56cb39f74c72b05a7c4"
 board = "gts9uwifi"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock", "QcomXnuUsbDebug", "GopFramebuffer", "AppleKeyStoreState", "ArmSmmu4K", "Sm8550Platform", "AdrenoPM4", "Ath12kWifi"]
+record_state = "invalid"
+record_error = "Zc4777/UniXNU-gts9uwifi/configuration: implemented work needs evidence"
 
 [[device]]
 name = "guacamole"
@@ -1468,6 +1708,22 @@ summary = "UEFI menu boots; kernel not built"
 repository_id = 1429652444
 revision = "6be83ac10b4eee84d504266bb8d12ef64a083acc"
 board = "guamp"
+
+[[device]]
+name = "hawaii"
+repository = "lu4nn3ry/hawaii-unixnu"
+title = "Motorola Moto E32 (XT2227-1), Unisoc UMS9230 / Tiger T606"
+title_zh = "Motorola Moto E32 (XT2227-1), Unisoc UMS9230 / Tiger T606"
+format = 2
+legacy_page = "link"
+repository_id = 1460506130
+revision = "3b685f08902ea5f6e40b5d3aaf439358c3075d6f"
+board = "hawaii"
+soc = "UMS9230"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "invalid"
+record_error = "lu4nn3ry/hawaii-unixnu/cpu: procedure requires concrete entries"
 
 [[device]]
 name = "haydn"
@@ -1527,6 +1783,18 @@ components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoo
 record_state = "available"
 
 [[device]]
+name = "hotdog"
+repository = "ampekk/UniXNU-hotdog"
+title = "OnePlus 7T Pro (HD1910/HD1911/HD1913)"
+title_zh = "OnePlus 7T Pro (HD1910/HD1911/HD1913)"
+format = 1
+legacy_page = "link"
+repository_id = 1457852982
+revision = "11fc0e27f8ccd94415e9f882433b84d0cd883045"
+board = "hotdog"
+soc = "SM8150"
+
+[[device]]
 name = "houji"
 repository = "lonzzi/UniXNU-houji"
 title = "Xiaomi 14 (houji)"
@@ -1538,6 +1806,21 @@ summary = "Desktop, eight CPUs, UFS/HFSX and touch; GPU submission pending"
 repository_id = 1432936668
 revision = "99beb109d66d24d3a1780901cb8958ec3fb24b06"
 board = "houji"
+
+[[device]]
+name = "houji-hannana-26"
+repository = "hannana-26/UniXNU-houji-ios27"
+title = "Xiaomi 14 23127PN0CC (houji) (hannana-26)"
+title_zh = "Xiaomi 14 23127PN0CC (houji) (hannana-26)"
+format = 2
+legacy_page = "link"
+repository_id = 1456076108
+revision = "58363cf3e04a8e25d21d0f7e1dbd587c5c70a8c2"
+board = "houji"
+soc = "SM8650"
+os_profile = "ios-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock"]
+record_state = "available"
 
 [[device]]
 name = "houji-kizashi3"
@@ -1577,6 +1860,18 @@ revision = "596d9dcdf59b06a2b139c12a1c69c2f216a55c90"
 board = "hummer"
 
 [[device]]
+name = "hummer-lengxi233"
+repository = "lengxi233/UniXNU-hummer"
+title = "OnePlus Ace 5 Pro (SM8750) - full port from OnePlus 13T (lengxi233)"
+title_zh = "OnePlus Ace 5 Pro (SM8750) - full port from OnePlus 13T (lengxi233)"
+format = 1
+legacy_page = "link"
+repository_id = 1455168361
+revision = "b168b80213f14756dac6627077de3cc24f9ad882"
+board = "hummer"
+soc = "SM8750"
+
+[[device]]
 name = "instantnoodlep"
 repository = "zhangp996/UniXNU-instantnoodlep"
 title = "OnePlus 8 Pro (instantnoodlep)"
@@ -1591,6 +1886,22 @@ board = "instantnoodlep"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
 record_state = "available"
+
+[[device]]
+name = "instantnoodlep-ye3912"
+repository = "ye3912/unixnu-oneplus-8-pro"
+title = "OnePlus 8 Pro (IN2020) (ye3912)"
+title_zh = "OnePlus 8 Pro (IN2020) (ye3912)"
+format = 2
+legacy_page = "link"
+repository_id = 1455615458
+revision = "c986bfc0b6108f02647836f2367656b6c9b271f3"
+board = "instantnoodlep"
+soc = "SM8250"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer"]
+record_state = "invalid"
+record_error = "ye3912/unixnu-oneplus-8-pro/display: invalid evidence kind"
 
 [[device]]
 name = "instantnoodlep-zhangp996"
@@ -1679,6 +1990,18 @@ components = ["XnuPrelink", "DarwinBoot"]
 record_state = "available"
 
 [[device]]
+name = "judyp"
+repository = "geeeeeeeeeeeeeeeek/lgv35-unixnu-judyp"
+title = "LG V35 ThinQ"
+title_zh = "LG V35 ThinQ"
+format = 1
+legacy_page = "link"
+repository_id = 1458214528
+revision = "ddc45e9e897296793dd172524c26bd87a40b1af5"
+board = "judyp"
+soc = "SDM845"
+
+[[device]]
 name = "kebab"
 repository = "GFander/UniXNU-kebab"
 title = "OnePlus 8T (kebab)"
@@ -1693,13 +2016,28 @@ board = "kebab"
 
 [[device]]
 name = "kebab-stevedang67889"
-repository = "stevedang67889/UniXNU-kebab"
-title = "OnePlus 8T (stevedang67889)"
-title_zh = "OnePlus 8T (stevedang67889)"
+repository = "chizuki67889/UniXNU-kebab"
+title = "OnePlus 8T (stevedang67889) (chizuki67889)"
+title_zh = "OnePlus 8T (stevedang67889) (chizuki67889)"
 format = 2
 legacy_page = "link"
 repository_id = 1431784394
-revision = "a8b7c91e0ab81038875d934ee42c1b32bc20b8d5"
+revision = "0c128c215f0a724d62f84c776d13e75bcb8bd784"
+board = "kebab"
+soc = "SM8250"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
+name = "kebab-yecw"
+repository = "yecw/UniXNU-kebab"
+title = "OnePlus 8T (yecw)"
+title_zh = "OnePlus 8T (yecw)"
+format = 2
+legacy_page = "link"
+repository_id = 1458549903
+revision = "84631897b0b1805ebbfa56c78cab823705e93e6a"
 board = "kebab"
 soc = "SM8250"
 os_profile = "ipados-17.7.11-21H461"
@@ -1714,7 +2052,7 @@ title_zh = "Xiaomi Redmi Note 3 (Kenzo) Snapdragon 650"
 format = 2
 legacy_page = "link"
 repository_id = 1452519546
-revision = "c472ccc1102a772f9e84261d8240be4eec6d7dca"
+revision = "e48ccd6a69acb27a74a6067ef53284aa774d7948"
 board = "kenzo"
 soc = "MSM8956"
 os_profile = "ipados-17.7.11-21H461"
@@ -1785,6 +2123,33 @@ revision = "907b8e91c88e71f698292abfd8db49ba90492dc4"
 board = "liuqin"
 
 [[device]]
+name = "liuqin-document97"
+repository = "document97/UniXNU-liuqin"
+title = "Xiaomi Pad 6 Pro (liuqin): UniXNU first boot on the SM8475 pong stack (document97)"
+title_zh = "Xiaomi Pad 6 Pro (liuqin): UniXNU first boot on the SM8475 pong stack (document97)"
+format = 2
+legacy_page = "link"
+repository_id = 1457551759
+revision = "fe0e8d790e24120970083e20c1a7d9c86cdbb87c"
+board = "liuqin"
+soc = "SM8475"
+os_profile = "ipados-18.7.10-22H374"
+components = ["PongPlatform24"]
+record_state = "available"
+
+[[device]]
+name = "liuqin-hhyygg2009"
+repository = "hhyygg2009/UniXNU-liuqin"
+title = "Xiaomi Pad 6 Pro (hhyygg2009)"
+title_zh = "Xiaomi Pad 6 Pro (hhyygg2009)"
+format = 1
+legacy_page = "link"
+repository_id = 1458996074
+revision = "cbbb7b13e5ebe51bd2f02c716455d04f37feacfe"
+board = "liuqin"
+soc = "SM8475"
+
+[[device]]
 name = "lmipro"
 repository = "yang232138/UniXNU-lmipro-v2"
 title = "Redmi K30 Pro Zoom Edition (lmipro)"
@@ -1826,6 +2191,18 @@ revision = "2ff4fd90742df2446ac47a91a1a9c95e1b6bb9f2"
 board = "lumia950"
 
 [[device]]
+name = "lumia950-dankpeng420"
+repository = "DankPeng420/UniXNU-suzuran"
+title = "Microsoft Lumia 950 — P1 build research (DankPeng420)"
+title_zh = "Microsoft Lumia 950 — P1 build research (DankPeng420)"
+format = 1
+legacy_page = "link"
+repository_id = 1454012221
+revision = "65ac5fa6d0c370661187770e2a71dbb4209c2104"
+board = "lumia950"
+soc = "MSM8992"
+
+[[device]]
 name = "lumia950-shrimpapplepro"
 repository = "shrimpapplepro/UniXNU-lumia950xl"
 title = "Microsoft Lumia 950 — P1 build research (shrimpapplepro)"
@@ -1833,7 +2210,7 @@ title_zh = "Microsoft Lumia 950 — P1 build research (shrimpapplepro)"
 format = 1
 legacy_page = "link"
 repository_id = 1441015860
-revision = "67fe2bb35a73a8e7c2beb8f6010689dccbb57bd8"
+revision = "8f0c7a909c9a217658c41e3bf090892bbf6a7202"
 board = "lumia950"
 soc = "MSM8992"
 
@@ -1887,7 +2264,7 @@ legacy_page = "preserve"
 soc = "SM8550"
 summary = "Device configuration and firmware overlay; kernel/prelink bring-up"
 repository_id = 1429202921
-revision = "5023019ed42c76a3200a1df9e1e784ea4487ad8b"
+revision = "2bf5deff1e686e70d22b852face0687be344e3e2"
 
 [[device]]
 name = "m2381-riverkawa271828"
@@ -1897,11 +2274,11 @@ title_zh = "Meizu 20 Classic (RiverKawa271828)"
 format = 2
 legacy_page = "link"
 repository_id = 1437688749
-revision = "bc6486484ba688f9c0adb30c538d20c46213f830"
+revision = "24cd39785a68bf817a11e78be2fc55eb2604aa0c"
 board = "m2381"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "VirtioMmioBlock", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "XnuPrelink", "DarwinBoot", "VerifiedRoot"]
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "VirtioMmioBlock", "RamBlock", "Adreno740", "AdrenoMetal", "GopFramebuffer", "AppleKeyStoreState", "XnuPrelink", "DarwinBoot", "VerifiedRoot"]
 record_state = "invalid"
 record_error = "RiverKawa271828/UniXNU-m2381: device.os_profile must match board.toml"
 
@@ -1949,6 +2326,21 @@ components = ["ArmDTPlatform", "ArmCpu", "DarwinBoot", "XnuPrelink", "RamBlock",
 record_state = "missing"
 
 [[device]]
+name = "marble-iltanaka"
+repository = "iLtanaka/UniXNU-marble"
+title = "Xiaomi Redmi Note 12 Turbo / POCO F5, iOS 27 bring-up as iPhone 16 Pro (iPhone17,1) (iLtanaka)"
+title_zh = "Xiaomi Redmi Note 12 Turbo / POCO F5, iOS 27 bring-up as iPhone 16 Pro (iPhone17,1) (iLtanaka)"
+format = 2
+legacy_page = "link"
+repository_id = 1455461529
+revision = "59f863c95ba3f8b3138bf2a01cff0c3c386cb97b"
+board = "marble"
+soc = "SM7475"
+os_profile = "iphone-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+record_state = "missing"
+
+[[device]]
 name = "marble-milacy"
 repository = "MiLacy/UniXNU-marble"
 title = "Redmi Note 12 Turbo / POCO F5 (marble), Qualcomm SM7475 (Snapdragon 7+ Gen 2) (MiLacy)"
@@ -1971,7 +2363,7 @@ title_zh = "Meizu 15 (M8810, eMMC, 4 GB DRAM, 1080x1920 AMOLED panel)"
 format = 1
 legacy_page = "link"
 repository_id = 1454306303
-revision = "c9c2122ca0df70562d971a89b204deef85b3333c"
+revision = "11b444f1746514563813e8581aaac5fdc03a8045"
 board = "meizu15"
 soc = "SDM660"
 
@@ -2015,7 +2407,7 @@ legacy_page = "preserve"
 soc = "MT6768"
 summary = "UEFI boots and custom menu works; storage init blocks UniXNU and XNU"
 repository_id = 1428265620
-revision = "b73b224403551ae78e08a1fa22b658ead6c21583"
+revision = "fb616afa1231b0ad2b6a6f4832a299b76b64031c"
 board = "merlinx"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmCpu", "ArmDTPlatform", "SoftwareAES", "AppleKeyStoreState", "NativeEmmc", "RamBlock", "DarwinBoot", "XnuPrelink", "MaliG52", "GopFramebuffer", "FocalTechTouch"]
@@ -2088,13 +2480,12 @@ title_zh = "Redmi K60 (mondrian/SM8475): UniXNU UEFI bring-up"
 format = 2
 legacy_page = "link"
 repository_id = 1435726864
-revision = "0497b1ccd9e37f2f6270b861144bd2d8da26cd17"
+revision = "5d8a09a58c86585f008ecb0c12611c2145c03f3f"
 board = "mondrian"
 soc = "SM8475"
 os_profile = "ipados-16.6.1-20G81"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "PongUfs"]
-record_state = "invalid"
-record_error = "Emilelu/UniXNU-mondrian/storage: implemented work needs evidence"
+record_state = "available"
 
 [[device]]
 name = "mondrian-mzyxsl"
@@ -2235,6 +2626,18 @@ components = ["ArmDTPlatform", "ArmCpu", "RamBlock", "ShengUfs", "AppleKeyStoreS
 record_state = "available"
 
 [[device]]
+name = "muyu-bozibz"
+repository = "bozibz/UniXNU-muyu-17-build"
+title = "Xiaomi Pad 7 Pro (bozibz)"
+title_zh = "Xiaomi Pad 7 Pro (bozibz)"
+format = 1
+legacy_page = "link"
+repository_id = 1456337865
+revision = "6921a9fd207b0d919eb2c10116a159998598c02f"
+board = "muyu"
+soc = "SM8635"
+
+[[device]]
 name = "muyu-is-qian"
 repository = "is-qian/UniXNU-muyu"
 title = "Xiaomi Pad 7 Pro (is-qian)"
@@ -2275,13 +2678,16 @@ name = "nabu"
 repository = "Lux12138/unixnu-nabu"
 title = "Xiaomi Pad 5 (nabu)"
 title_zh = "小米平板 5（nabu）"
-format = 1
+format = 2
 legacy_page = "preserve"
 soc = "SM8150"
 summary = "launchd exec returns ENOENT; Linux kernel builds"
 repository_id = 1427301504
-revision = "39cff5f6b23df92831ce8839bc6a9a5387ba7e71"
+revision = "156163f72d19d61173d4b3c8f59715cb07724d60"
 board = "nabu"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "ShengUfs", "VirtioMmioBlock", "VerifiedRoot", "RamBlock", "QcomGeniSpi", "ShengNovatekTouch", "AppleKeyStoreState"]
+record_state = "missing"
 
 [[device]]
 name = "nabu-3214791900-del"
@@ -2296,6 +2702,30 @@ board = "nabu"
 soc = "SM8150"
 
 [[device]]
+name = "nabu-4545189wj"
+repository = "4545189wj/unixnu-nabu"
+title = "Xiaomi Pad 5 (4545189wj)"
+title_zh = "Xiaomi Pad 5 (4545189wj)"
+format = 1
+legacy_page = "link"
+repository_id = 1441878374
+revision = "39cff5f6b23df92831ce8839bc6a9a5387ba7e71"
+board = "nabu"
+soc = "SM8150"
+
+[[device]]
+name = "nabu-hanqioopp-lab"
+repository = "hanqioopp-lab/unixnu-nabu"
+title = "Xiaomi Pad 5 (nabu) (hanqioopp-lab)"
+title_zh = "Xiaomi Pad 5 (nabu) (hanqioopp-lab)"
+format = 1
+legacy_page = "link"
+repository_id = 1456177195
+revision = "be656c3aee8a6a09c4966575b2fbba35f04ba488"
+board = "nabu"
+soc = "SM8150"
+
+[[device]]
 name = "nabu-lee-kenneth"
 repository = "lee-kenneth/unixnu-nabu"
 title = "Xiaomi Pad 5 (lee-kenneth)"
@@ -2306,6 +2736,21 @@ repository_id = 1430398485
 revision = "2b8bb29b303c6943875514564ef05740db5dcf63"
 board = "nabu"
 soc = "SM8150"
+
+[[device]]
+name = "nabu-mytiantian001"
+repository = "mytiantian001/UniXNU-nabu"
+title = "Xiaomi Pad 5 (mytiantian001)"
+title_zh = "Xiaomi Pad 5 (mytiantian001)"
+format = 2
+legacy_page = "link"
+repository_id = 1457528862
+revision = "276d39bc24246f1a274805cc5cde0487d8bef577"
+board = "nabu"
+soc = "SM8150"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "ShengUfs", "VirtioMmioBlock", "VerifiedRoot", "RamBlock", "QcomGeniSpi", "ShengNovatekTouch", "AppleKeyStoreState"]
+record_state = "missing"
 
 [[device]]
 name = "nabu-xingjiaostudio"
@@ -2380,7 +2825,7 @@ title_zh = "MOTO Edge S (XT2125-4) / SM8250-AC UniXNU bring-up"
 format = 2
 legacy_page = "link"
 repository_id = 1442746231
-revision = "6e9be396d445676f8710503e8105d95d785f5bc1"
+revision = "6e52385c1d44c82adac0ffec148e05e9ca80d7ba"
 board = "nio"
 soc = "SM8250"
 os_profile = "ios-16.5-20F66"
@@ -2397,7 +2842,7 @@ legacy_page = "preserve"
 soc = "SM8550"
 summary = "Hardware XNU output through IODTNVRAM; reboot under investigation"
 repository_id = 1447776672
-revision = "19d675e52197ecba200677af9f3eea71a037628f"
+revision = "a840aaebb96dd3624c4d06f35f23960664fded64"
 board = "nuwa"
 os_profile = "ios-16.7.16-20H392"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
@@ -2462,7 +2907,7 @@ legacy_page = "preserve"
 soc = "SM8550"
 summary = "Hardware UEFI and panel logs; XNU/root results pending"
 repository_id = 1429401494
-revision = "896cf8a5b625b6614599760998758a99093d784c"
+revision = "46add97ddd70ed9e758204880a7674c8f1654590"
 board = "nx729j"
 
 [[device]]
@@ -2556,6 +3001,22 @@ components = ["BootProgress", "PaganiDarwinBoot", "PaganiArmCpu", "PaganiArmDTPl
 record_state = "available"
 
 [[device]]
+name = "onclite"
+repository = "bodammadob/UniXNU-onclite"
+title = "Xiaomi Redmi 7 / Redmi Y3 (onclite), Qualcomm MSM8953 Snapdragon 632, 3 GiB RAM"
+title_zh = "Xiaomi Redmi 7 / Redmi Y3 (onclite), Qualcomm MSM8953 Snapdragon 632, 3 GiB RAM"
+format = 2
+legacy_page = "link"
+repository_id = 1456687664
+revision = "3fdceedfb8818db05e8452206aa30101e8593de9"
+board = "onclite"
+soc = "MSM8953"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "invalid"
+record_error = "bodammadob/UniXNU-onclite: missing areas: ['audio', 'cpu', 'diagnostics', 'display', 'gpu', 'input', 'memory', 'network', 'packaging', 'power', 'storage']"
+
+[[device]]
 name = "oneplus13t"
 repository = "IssacL04/UniXNU-Pagani_SM8750"
 title = "OnePlus 13T (oneplus13t)"
@@ -2625,7 +3086,7 @@ title_zh = "Orange Pi 5 Plus (RK3588, 8 GB, SD only, HDMI only)"
 format = 2
 legacy_page = "link"
 repository_id = 1454782877
-revision = "a72f3c4dcea069e574a57030c7b3b7d7300c96b8"
+revision = "ecd0df26eb747d8bc9df0306c799c919beb744a9"
 board = "opi5plus"
 soc = "RK3588"
 os_profile = "ipados-17.7.11-21H461"
@@ -2667,7 +3128,7 @@ title_zh = "Google Pixel 7 (Tensor G2)"
 format = 2
 legacy_page = "link"
 repository_id = 1454544792
-revision = "b74b41a97d881872f998dae48d35d0c3231443c6"
+revision = "ddb15341262c43c19d75a083940ffa2eeb9aceb1"
 board = "panther"
 soc = "gs201"
 os_profile = "ipados-17.7.11-21H461"
@@ -2689,6 +3150,22 @@ soc = "SM8150"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "GopFramebuffer", "XnuPrelink", "DarwinBoot"]
 record_state = "available"
+
+[[device]]
+name = "pd1936"
+repository = "DrrrrrrZM/UniXNU-pd1936"
+title = "vivo iQOO Neo 855 (V1936A, PD1936), SM8150 v2, 1080x2340 AMOLED @62Hz, UFS 3.x"
+title_zh = "vivo iQOO Neo 855 (V1936A, PD1936), SM8150 v2, 1080x2340 AMOLED @62Hz, UFS 3.x"
+format = 2
+legacy_page = "link"
+repository_id = 1458715900
+revision = "941ff11a45ee6faf54eeffca445835115f6e8271"
+board = "pd1936"
+soc = "SM8150"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "GopFramebuffer", "XnuPrelink", "DarwinBoot"]
+record_state = "invalid"
+record_error = "DrrrrrrZM/UniXNU-pd1936: device.name is required"
 
 [[device]]
 name = "pd2049"
@@ -2759,6 +3236,21 @@ components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "GopFramebuffer", "QcomG
 record_state = "missing"
 
 [[device]]
+name = "peridot-walymt"
+repository = "WaLymT/UniXNU-peridot"
+title = "Redmi Turbo 3 / POCO F6 (WaLymT)"
+title_zh = "Redmi Turbo 3 / POCO F6 (WaLymT)"
+format = 2
+legacy_page = "link"
+repository_id = 1461582493
+revision = "2158177f8670f7f7fc2d35db51ab10086b89ca1d"
+board = "peridot"
+soc = "SM8635"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "ShengUfs"]
+record_state = "available"
+
+[[device]]
 name = "peridot-wzy114514sb"
 repository = "wzy114514sb/UniXNU-peridot"
 title = "Poco F6 / Redmi Turbo 3 (wzy114514sb)"
@@ -2800,6 +3292,21 @@ revision = "98b3f94a067aff93a9296de7b80fdddc03dae380"
 board = "piano"
 
 [[device]]
+name = "piano-code002-2"
+repository = "code002-2/piano-macos-unixnu"
+title = "Xiaomi Pad 8 Pro: first XNU boot from RAM (code002-2)"
+title_zh = "Xiaomi Pad 8 Pro: first XNU boot from RAM (code002-2)"
+format = 2
+legacy_page = "link"
+repository_id = 1460140654
+revision = "e9ff4f0a8dc53fcf0c7e274589ef3ba159106106"
+board = "piano"
+soc = "SM8750"
+os_profile = "ipados-17.7.11-21H461"
+components = []
+record_state = "available"
+
+[[device]]
 name = "piano-donyanchen"
 repository = "donyanchen/UniXNU-piano"
 title = "Xiaomi Pad 8 Pro: first XNU boot from RAM (OnePlus 13T base) (donyanchen)"
@@ -2807,7 +3314,7 @@ title_zh = "Xiaomi Pad 8 Pro: first XNU boot from RAM (OnePlus 13T base) (donyan
 format = 2
 legacy_page = "link"
 repository_id = 1451235551
-revision = "8e52ef61245d9b196b2e8f868b781ee7f2b4fbd5"
+revision = "a596eb2e9034bdd951b9551fffda932edb3a2266"
 board = "piano"
 soc = "SM8750"
 os_profile = "ipados-17.7.11-21H461"
@@ -2822,7 +3329,7 @@ title_zh = "Xiaomi Pad 8 Pro (lenzhang)"
 format = 2
 legacy_page = "link"
 repository_id = 1452821624
-revision = "cd8fb194b697f3ee3520f30b1105eae7621d36bb"
+revision = "2438556c77c90c22c7b76e57eb8b40c44b35f1af"
 board = "piano"
 soc = "SM8750"
 os_profile = "macos-27.3-26C5035r"
@@ -2837,7 +3344,7 @@ title_zh = "Xiaomi Pad 8 Pro: first XNU boot from RAM (OnePlus 13T base) (xiaomi
 format = 2
 legacy_page = "link"
 repository_id = 1446506969
-revision = "34fb88d7cde1593b34deb358ecf38a579da4d8be"
+revision = "d4f160c8ee60c11b293b5425af375846fcd438ff"
 board = "piano"
 soc = "SM8750"
 os_profile = "ipados-17.7.11-21H461"
@@ -2854,7 +3361,7 @@ legacy_page = "preserve"
 soc = "SM7250"
 summary = "XNU BSD initialization and APFS registration; waiting for root"
 repository_id = 1428689502
-revision = "35ba40fdbc1d02a9686e02598fa3abb9abe66477"
+revision = "a8916c9fd0a8713870a5d0a9bf5e33b931d9889c"
 board = "picasso"
 
 [[device]]
@@ -2933,6 +3440,18 @@ components = ["XnuPrelink", "DarwinBoot"]
 record_state = "available"
 
 [[device]]
+name = "picasso-tangpeiyao123"
+repository = "tangpeiyao123/UniXNU-picasso"
+title = "Redmi K30 5G (tangpeiyao123)"
+title_zh = "Redmi K30 5G (tangpeiyao123)"
+format = 1
+legacy_page = "link"
+repository_id = 1450746834
+revision = "a9864ab254427023c728a83f81ff436bb9b3be11"
+board = "picasso"
+soc = "SM7250"
+
+[[device]]
 name = "picasso-tselongson"
 repository = "tselongson/UniXNU-picasso"
 title = "Redmi K30 5G (tselongson)"
@@ -2940,7 +3459,7 @@ title_zh = "Redmi K30 5G (tselongson)"
 format = 1
 legacy_page = "link"
 repository_id = 1434294902
-revision = "8f9bb62a7717932eb77eb1c961721c6eaa8d617e"
+revision = "c2384cb94297643f8ac179f5812936934d0af554"
 board = "picasso"
 soc = "SM7250"
 
@@ -2957,6 +3476,21 @@ repository_id = 1428471386
 revision = "1f6a1520f84c699a6f748e7b0b0ee72b79c7997b"
 
 [[device]]
+name = "pipa-bxiidn"
+repository = "BxiiDN/UniXNU-pipa"
+title = "Xiaomi Pad 6 (pipa, SM8250-AC) UniXNU bring-up (BxiiDN)"
+title_zh = "Xiaomi Pad 6 (pipa, SM8250-AC) UniXNU bring-up (BxiiDN)"
+format = 2
+legacy_page = "link"
+repository_id = 1455494407
+revision = "55fa7da3f9aa1accb43a3959e372b4f641857a1e"
+board = "pipa"
+soc = "SM8250"
+os_profile = "ipados-17.7.11-21H461"
+components = ["XnuPrelink", "DarwinBoot", "ArmDTPlatform", "ArmCpu", "SoftwareAES", "RamBlock", "VirtioMmioBlock", "VerifiedRoot", "ShengUfs", "GopFramebuffer", "AppleKeyStoreState", "ShengHidInput", "AdrenoPM4", "AdrenoFirmware", "ArmSmmu4K", "AirNir", "Ath12kWifi", "QcaBluetooth", "QcomGeniSpi", "ShengNovatekTouch"]
+record_state = "available"
+
+[[device]]
 name = "pipa-esaijj"
 repository = "EsaiJJ/UniXNU-pipa"
 title = "Xiaomi Pad 6 (pipa, SM8250-AC) UniXNU bring-up (EsaiJJ)"
@@ -2964,7 +3498,7 @@ title_zh = "Xiaomi Pad 6 (pipa, SM8250-AC) UniXNU bring-up (EsaiJJ)"
 format = 2
 legacy_page = "link"
 repository_id = 1452749664
-revision = "7442e5a5f0f1d6c87edc75e7cdc25250b601f7d6"
+revision = "c4c1a3a26cd45f75a718267f5ba77b2bc8ff4415"
 board = "pipa"
 soc = "SM8250"
 os_profile = "ipados-17.7.11-21H461"
@@ -3081,7 +3615,7 @@ legacy_page = "preserve"
 soc = "SM8475"
 summary = "iOS 16.6.1 home screen with display and touch; UFS and GPU partial"
 repository_id = 1431008794
-revision = "3b0cf3ee4764cda6d01e69f30d1b78344b0994c5"
+revision = "08c1f94ba60ea57db4ddb4bfe20cff983d09931e"
 board = "pong"
 os_profile = "ios-18.6.2-22G100"
 components = ["PongPlatform24"]
@@ -3116,19 +3650,19 @@ soc = "SM8475"
 
 [[device]]
 name = "pong-kmu1757"
-repository = "kmu1757/UniXNU-y2q"
+repository = "kmu1757/UniXNU-t970"
 title = "Galaxy Tab S7+ (SM-T970) / S20+ (SM-G986N) SM8250 bring-up (kmu1757)"
 title_zh = "Galaxy Tab S7+ (SM-T970) / S20+ (SM-G986N) SM8250 bring-up (kmu1757)"
 format = 2
 legacy_page = "link"
 repository_id = 1444159327
-revision = "b0e04fab1da2e310dc6758ef41a36cfcb767a4ed"
+revision = "638dbdaa20c7560c82e239909f819b4d9d227cab"
 board = "pong"
 soc = "SM8250"
 os_profile = "ipados-18.7.10-22H374"
 components = ["PongPlatform24"]
 record_state = "invalid"
-record_error = "kmu1757/UniXNU-y2q: device.soc must match board.toml"
+record_error = "kmu1757/UniXNU-t970: device.soc must match board.toml"
 
 [[device]]
 name = "pong-xz1c"
@@ -3165,7 +3699,7 @@ title_zh = "Xiaomi 17 (pudding, qcom,canoe, SM8850)"
 format = 2
 legacy_page = "link"
 repository_id = 1440813818
-revision = "1c357b4c91865c6d8fcfa7e01e0bdc03b81b5815"
+revision = "1028ed6b6c1984d7897933333e84a1a09942b80f"
 board = "pudding"
 soc = "SM8850"
 os_profile = "ipados-17.7.11-21H461"
@@ -3233,7 +3767,7 @@ title_zh = "OPPO R11 (CPH1707): SDM660, PM660/PM660L, 1080x1920 AMOLED, 64 GiB e
 format = 2
 legacy_page = "link"
 repository_id = 1451376217
-revision = "93ab51e474b3845b660677bb16280060de709e85"
+revision = "7e8ade0888751575a0f8b278ba2750193c6c0984"
 board = "r11"
 soc = "SDM660"
 os_profile = "ios-16.5-20F66"
@@ -3242,12 +3776,12 @@ record_state = "available"
 
 [[device]]
 name = "r8q"
-repository = "Camgobeg/UniXNU-r8q"
+repository = "Camgobeg/Unixnu-r8q"
 title = "Samsung Galaxy S20 FE"
 title_zh = "Samsung Galaxy S20 FE"
 format = 2
 legacy_page = "link"
-repository_id = 1450142148
+repository_id = 1460291905
 revision = "58546bc3b6d0847a1f41f6f5006a03d072809200"
 board = "r8q"
 soc = "SM8250"
@@ -3277,10 +3811,25 @@ title_zh = "Redmi K20 Pro / Mi 9T Pro (raphael, SM8150) - arm64 port of iPadOS 1
 format = 2
 legacy_page = "link"
 repository_id = 1454749984
-revision = "577e2ceda172e41aad295deeda99f4eb3fb823e3"
+revision = "f16ce447b49adf258491ccc0e08212ac476ba694"
 board = "raphael"
 soc = "SM8150"
 os_profile = "ipados-18.7.12-22H390"
+components = ["XnuPrelink", "DarwinBoot", "ArmDTPlatform"]
+record_state = "available"
+
+[[device]]
+name = "raphael-gsjsjzhznsz"
+repository = "Gsjsjzhznsz/UniXNU-raphael"
+title = "Independent Redmi K20 Pro port; compile-only default with separately gated native handset bring-up (Gsjsjzhznsz)"
+title_zh = "Independent Redmi K20 Pro port; compile-only default with separately gated native handset bring-up (Gsjsjzhznsz)"
+format = 2
+legacy_page = "link"
+repository_id = 1449435160
+revision = "684cccb40278bb5add0999e909af88e7f2eb407c"
+board = "raphael"
+soc = "SM8150"
+os_profile = "ipados-17.7.11-21H461"
 components = ["XnuPrelink", "DarwinBoot", "ArmDTPlatform"]
 record_state = "available"
 
@@ -3319,7 +3868,7 @@ title_zh = "Redmi K20 Pro / Mi 9T Pro (raphael) (JohnLeeeeeee678)"
 format = 1
 legacy_page = "link"
 repository_id = 1440579538
-revision = "b5b46ed979a8104952c9fadea196240abb633ede"
+revision = "61eed23a18d34e51ca1d807231d55ed2c454e5af"
 board = "raphael"
 soc = "SM8150"
 
@@ -3366,6 +3915,36 @@ board = "rmx3823"
 soc = "SM8550"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
+name = "rodin"
+repository = "dianjianhang/UniXNU-rodin"
+title = "Redmi Turbo 4 / POCO X7 Pro (rodin): Dimensity 8400-Ultra, 8/12/16 GiB LPDDR5X, 6.67\" AMOLED 1220x2712, UFS"
+title_zh = "Redmi Turbo 4 / POCO X7 Pro (rodin): Dimensity 8400-Ultra, 8/12/16 GiB LPDDR5X, 6.67\" AMOLED 1220x2712, UFS"
+format = 2
+legacy_page = "link"
+repository_id = 1458471408
+revision = "1269114a246fc2ab8fd6871d2c910c64939880c4"
+board = "rodin"
+soc = "mt6899"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "SoftwareAES"]
+record_state = "available"
+
+[[device]]
+name = "rodin-nvhv460-sketch"
+repository = "nvhv460-sketch/UniXNU-rodin"
+title = "Xiaomi Redmi Turbo 4 (rodin, MediaTek Dimensity 8400-Ultra / MT6899) (nvhv460-sketch)"
+title_zh = "Xiaomi Redmi Turbo 4 (rodin, MediaTek Dimensity 8400-Ultra / MT6899) (nvhv460-sketch)"
+format = 2
+legacy_page = "link"
+repository_id = 1457347242
+revision = "224c29a530c45f1e9363faec41ab493bcdb9a1d9"
+board = "rodin"
+soc = "MT6899"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "RamBlock", "AppleKeyStoreState", "VerifiedRoot", "XnuPrelink", "DarwinBoot", "GopFramebuffer"]
 record_state = "available"
 
 [[device]]
@@ -3462,6 +4041,22 @@ record_state = "invalid"
 record_error = "ilertnost/unixnu-sagit: device.os_profile must match board.toml"
 
 [[device]]
+name = "sagit-xiahaor"
+repository = "xiahaor/unixnu-sagit"
+title = "Xiaomi Mi 6 (sagit), Snapdragon 835, 4 or 6 GB (xiahaor)"
+title_zh = "Xiaomi Mi 6 (sagit), Snapdragon 835, 4 or 6 GB (xiahaor)"
+format = 2
+legacy_page = "link"
+repository_id = 1461596065
+revision = "2ae120f324acf4075c968dac43d14b00b8c7d0bd"
+board = "sagit"
+soc = "MSM8998"
+os_profile = "ios-16.7.16-20H392"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock"]
+record_state = "invalid"
+record_error = "xiahaor/unixnu-sagit: device.os_profile must match board.toml"
+
+[[device]]
 name = "sheng-111027866"
 repository = "111027866/UniXNU-sheng"
 title = "Xiaomi Pad 6S Pro (111027866)"
@@ -3469,7 +4064,7 @@ title_zh = "Xiaomi Pad 6S Pro (111027866)"
 format = 2
 legacy_page = "link"
 repository_id = 1454921437
-revision = "e1c74bbc25e940b6520c865d067dd39c375b4fb9"
+revision = "72d8869fb86cce083c82f18db005ac35609e016f"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3571,7 +4166,22 @@ title_zh = "Xiaomi Pad 6S Pro (alghiffaryfa19)"
 format = 2
 legacy_page = "link"
 repository_id = 1426797810
-revision = "d00ffb9f6fd564dae61938e2266c9f50cb900d88"
+revision = "b52dc8d22815245c45f31276140e4faa43081230"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-arlong8823"
+repository = "Arlong8823/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (Arlong8823)"
+title_zh = "Xiaomi Pad 6S Pro (Arlong8823)"
+format = 2
+legacy_page = "link"
+repository_id = 1457733895
+revision = "c5998f097097103d44fc816f53dd2d7727148213"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3616,7 +4226,37 @@ title_zh = "Xiaomi Pad 6S Pro (chenjin1494)"
 format = 2
 legacy_page = "link"
 repository_id = 1430327707
-revision = "9109d4ca01bbf28d89170fc26ae4115fb7c1e117"
+revision = "1108068537d5396edb2c63b2f8c6f5b97b0a4bbc"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-chrndianjidakai-collab"
+repository = "chrndianjidakai-collab/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (chrndianjidakai-collab)"
+title_zh = "Xiaomi Pad 6S Pro (chrndianjidakai-collab)"
+format = 2
+legacy_page = "link"
+repository_id = 1456505686
+revision = "7ffbeb9868d941103e9666c1a57a59c676a3a9f7"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-daniel-lili"
+repository = "daniel-lili/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (daniel-lili)"
+title_zh = "Xiaomi Pad 6S Pro (daniel-lili)"
+format = 2
+legacy_page = "link"
+repository_id = 1455055520
+revision = "d13866a25c5db344a97209d4a4cabf42dcc7bec1"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3631,7 +4271,7 @@ title_zh = "Xiaomi Pad 6S Pro (dlc16)"
 format = 2
 legacy_page = "link"
 repository_id = 1448573843
-revision = "94bcafefd66517f586b74e0d12dcb53fb2604564"
+revision = "c2bcd72a1c8908d621f1c4a0869262380cdf616c"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3646,7 +4286,7 @@ title_zh = "Xiaomi Pad 6S Pro (DnuyaSha)"
 format = 2
 legacy_page = "link"
 repository_id = 1451823223
-revision = "b4a922bcfa22414b87a471bb8611d5c579cded6a"
+revision = "7ce591b4ea64026e9cf59d307b6c1145f9683085"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3661,7 +4301,7 @@ title_zh = "Xiaomi Pad 6S Pro (Dong666-yantong)"
 format = 2
 legacy_page = "link"
 repository_id = 1453593764
-revision = "382e13fbe1f47b3989976a016cfe8a221538ba09"
+revision = "84d1c79b505bbf99141b8db5fce8ac0288b1fc90"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3715,6 +4355,21 @@ components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPrefl
 record_state = "available"
 
 [[device]]
+name = "sheng-fan-ziqi"
+repository = "fan-ziqi/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (fan-ziqi)"
+title_zh = "Xiaomi Pad 6S Pro (fan-ziqi)"
+format = 2
+legacy_page = "link"
+repository_id = 1454941827
+revision = "d22cfcfdb6a252131bf37638d8de87c8a12fafc2"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
 name = "sheng-fft-infra"
 repository = "FFT-infra/UniXNU-alioth-sheng-template"
 title = "Xiaomi Pad 6S Pro (FFT-infra)"
@@ -3722,11 +4377,26 @@ title_zh = "Xiaomi Pad 6S Pro (FFT-infra)"
 format = 2
 legacy_page = "link"
 repository_id = 1432540586
-revision = "516a780473a2ac59c8b438e132bb60204dda9e22"
+revision = "de6fe0c00e1d1d4345a0a1d6a2fc4c3774e848d6"
 board = "sheng"
 soc = "SM8550"
-os_profile = "ipados-17.7.11-21H461"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "VirtioMmioBlock", "RamBlock", "Adreno740", "AdrenoMetal", "GopFramebuffer", "ShengHidInput", "ShengNovatekTouch", "QcomGeniSpi", "AppleKeyStoreState", "XnuPrelink", "DarwinBoot", "VerifiedRoot", "ShengPreflight", "AirNir", "Ath12kWifi"]
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-ghjkjgddf"
+repository = "ghjkjgddf/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (ghjkjgddf)"
+title_zh = "Xiaomi Pad 6S Pro (ghjkjgddf)"
+format = 2
+legacy_page = "link"
+repository_id = 1461311259
+revision = "7dc6e45de0fdd7343322655019a0d7ccde2075da"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
 record_state = "available"
 
 [[device]]
@@ -3738,6 +4408,21 @@ format = 2
 legacy_page = "link"
 repository_id = 1442698619
 revision = "f42194f765ffe13acc19a9a60fa22b48030b412a"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-gnimaijil11"
+repository = "gnimaijil11/UniXNU-sheng-build"
+title = "Xiaomi Pad 6S Pro (gnimaijil11)"
+title_zh = "Xiaomi Pad 6S Pro (gnimaijil11)"
+format = 2
+legacy_page = "link"
+repository_id = 1457247879
+revision = "b49b7bc335061806e2dba7e69c1c463fbe583d22"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3781,8 +4466,8 @@ title = "Xiaomi Pad 6S Pro (HYL0924)"
 title_zh = "Xiaomi Pad 6S Pro (HYL0924)"
 format = 2
 legacy_page = "link"
-repository_id = 1444284838
-revision = "43f6f010114d66554b26710252bde5f37418e95a"
+repository_id = 1458040439
+revision = "94631b114ab1dc512a2a64e0f43feb792e202210"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3835,8 +4520,8 @@ title = "Xiaomi Pad 6S Pro (ks114514)"
 title_zh = "Xiaomi Pad 6S Pro (ks114514)"
 format = 2
 legacy_page = "link"
-repository_id = 1451307119
-revision = "6f4792fe416ea88ce0aab1bcd480b430f4807165"
+repository_id = 1459745157
+revision = "c8f92b208068eeaa4cd2b0f592671f04ee70076e"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3851,7 +4536,7 @@ title_zh = "Xiaomi Pad 6S Pro (KuriyamaMirai08)"
 format = 2
 legacy_page = "link"
 repository_id = 1452423355
-revision = "59fd891211ff79ab5047f9d19a80d95e6a3b29a7"
+revision = "abe901d7b83fc5a6ea26fddb8b9cd0ca4787e4e4"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3919,8 +4604,8 @@ title = "Xiaomi Pad 6S Pro (loadinghtml)"
 title_zh = "Xiaomi Pad 6S Pro (loadinghtml)"
 format = 2
 legacy_page = "link"
-repository_id = 1454602879
-revision = "1c7ab9beec26cdde43461721cf299c39391b3f6f"
+repository_id = 1460270398
+revision = "4d9dcff412af08913e7fd221423d623ec2b36d31"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -3947,7 +4632,7 @@ title_zh = "Xiaomi Pad 6S Pro (sheng): macOS 26.5 port with its own kernel and d
 format = 2
 legacy_page = "link"
 repository_id = 1451390105
-revision = "be7c6c4b8684492870a95d316e8fac86db4cb0a1"
+revision = "5ca6b8b4c8f4caf57ff947fb353edad665c07dfe"
 board = "sheng"
 soc = "SM8550"
 os_profile = "macos-26.5-25F71"
@@ -4000,6 +4685,21 @@ components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPrefl
 record_state = "available"
 
 [[device]]
+name = "sheng-shanggeshijidefeng"
+repository = "shanggeshijidefeng/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (shanggeshijidefeng)"
+title_zh = "Xiaomi Pad 6S Pro (shanggeshijidefeng)"
+format = 2
+legacy_page = "link"
+repository_id = 1456247214
+revision = "c42e9a0b855d5185916fa57904545327f530cec6"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
 name = "sheng-soneoylys"
 repository = "Soneoylys/UniXNU-sheng"
 title = "Xiaomi Pad 6S Pro (Soneoylys)"
@@ -4007,7 +4707,22 @@ title_zh = "Xiaomi Pad 6S Pro (Soneoylys)"
 format = 2
 legacy_page = "link"
 repository_id = 1449884387
-revision = "6f4792fe416ea88ce0aab1bcd480b430f4807165"
+revision = "92b9968d1450f2415304d7807c8969ae9dec4c0a"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
+name = "sheng-sunnyhui47"
+repository = "SunnyHui47/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (SunnyHui47)"
+title_zh = "Xiaomi Pad 6S Pro (SunnyHui47)"
+format = 2
+legacy_page = "link"
+repository_id = 1459943421
+revision = "5f3ee4575b4d2ccff0d2561ccfb9cf4de43ef1dd"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -4097,7 +4812,7 @@ title_zh = "Xiaomi Pad 6S Pro (wzc35418)"
 format = 2
 legacy_page = "link"
 repository_id = 1452432114
-revision = "4f4bcc33a6b0536fa08dc24414fcc5855451ab97"
+revision = "bae5dc10d8f8522e5621b5f4d9e9ae01999ff8ad"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -4121,6 +4836,21 @@ record_state = "invalid"
 record_error = "yeyingjun-codes/UniXNU-sheng: device.os_profile must match board.toml"
 
 [[device]]
+name = "sheng-yuchengl326-ship-it"
+repository = "yuchengl326-ship-it/UniXNU-sheng"
+title = "Xiaomi Pad 6S Pro (yuchengl326-ship-it)"
+title_zh = "Xiaomi Pad 6S Pro (yuchengl326-ship-it)"
+format = 2
+legacy_page = "link"
+repository_id = 1457687920
+revision = "4aade5dea60e4cbb9a3d7d6982230c329c64b881"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
 name = "sheng-yuyaukong"
 repository = "yuyaukong/UniXNU-sheng"
 title = "Xiaomi Pad 6S Pro (yuyaukong)"
@@ -4133,6 +4863,21 @@ board = "sheng"
 soc = "SM8550"
 
 [[device]]
+name = "sheng-yuyu12138-117"
+repository = "YuYu12138-117/UniXNU-sheng-build"
+title = "Xiaomi Pad 6S Pro (YuYu12138-117)"
+title_zh = "Xiaomi Pad 6S Pro (YuYu12138-117)"
+format = 2
+legacy_page = "link"
+repository_id = 1459371935
+revision = "02ab851a6b33b6e6ff95fd243b934971f2b92857"
+board = "sheng"
+soc = "SM8550"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengPreflight", "ShengUfs", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+record_state = "available"
+
+[[device]]
 name = "sheng-zy-xyz"
 repository = "zy-xyz/UniXNU-sheng"
 title = "Xiaomi Pad 6S Pro (zy-xyz)"
@@ -4140,7 +4885,7 @@ title_zh = "Xiaomi Pad 6S Pro (zy-xyz)"
 format = 2
 legacy_page = "link"
 repository_id = 1454312082
-revision = "9d02260a0ab79e3d584cd84eee048bcbdc2505c8"
+revision = "b5a6e7789c5830e89165df9471eecbf7c677d30d"
 board = "sheng"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
@@ -4155,7 +4900,7 @@ title_zh = "Xiaomi 14 Pro 23116PN5BC"
 format = 2
 legacy_page = "link"
 repository_id = 1435925007
-revision = "06e6620154860cf388f302e76d41718dfade1489"
+revision = "acea8aa2dd5d2d591128a572cfdc87802532728b"
 board = "shennong"
 soc = "SM8650"
 os_profile = "ios-27.0.1-24A446-iphone16pro"
@@ -4294,11 +5039,11 @@ title_zh = "Samsung Galaxy Tab S7+ Wi-Fi (SM-T970, gts7xlwifi), single-core plat
 format = 2
 legacy_page = "link"
 repository_id = 1444476611
-revision = "a14a0936c64e74d18554205abba23f0919240492"
+revision = "3fcec40471a378c3d99f53be207a87b8cd18d8a4"
 board = "sm-t970"
 soc = "SM8250"
 os_profile = "ipados-17.7.11-21H461"
-components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "VirtioMmioBlock", "RamBlock", "XnuPrelink", "DarwinBoot"]
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "ShengUfs", "RamBlock", "VirtioMmioBlock", "GopFramebuffer", "AppleKeyStoreState", "ShengHidInput", "XnuPrelink", "DarwinBoot"]
 record_state = "invalid"
 record_error = "Unterminated string (at end of document)"
 
@@ -4358,7 +5103,7 @@ title_zh = "Samsung Galaxy S9 (starlte, SM-G960F, Exynos 9810): HakiOS, iOS 16.5
 format = 2
 legacy_page = "link"
 repository_id = 1438423651
-revision = "5cd68c99b5987c3283243a6a079b652d8c156614"
+revision = "077d97f29fbbba873ce4f6235b5f293530f421af"
 board = "starlte"
 soc = "Exynos 9810"
 os_profile = "ios-16.5-20F66"
@@ -4477,6 +5222,36 @@ components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebu
 record_state = "missing"
 
 [[device]]
+name = "tb710fu"
+repository = "bmk-keyeast/UniXNU-tb710fu"
+title = "Lenovo Xiaoxin Pad Pro GT (TB710FU)"
+title_zh = "Lenovo Xiaoxin Pad Pro GT (TB710FU)"
+format = 2
+legacy_page = "link"
+repository_id = 1452087972
+revision = "23235249d71604f8a6f743680ef8fd1003fe7189"
+board = "tb710fu"
+soc = "SM8650"
+os_profile = "ipados-17.7.11-21H461"
+components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
+name = "tb710fu-limingerf"
+repository = "limingerf/UniXNU-tb710fu"
+title = "Lenovo TB710FU: minimal macOS 27 kernel bring-up, storage and hardware boot unqualified (limingerf)"
+title_zh = "Lenovo TB710FU: minimal macOS 27 kernel bring-up, storage and hardware boot unqualified (limingerf)"
+format = 2
+legacy_page = "link"
+repository_id = 1457927017
+revision = "cf643221155ba2cb185bf969eb5f90c8d6243d2f"
+board = "tb710fu"
+soc = "SM8650Q-AB"
+os_profile = "macos-27.3-26C5035r"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+record_state = "available"
+
+[[device]]
 name = "thor"
 repository = "SFZ97/UniXNU-thor"
 title = "Xiaomi 12S Ultra (thor): UniXNU UEFI bring-up"
@@ -4551,11 +5326,12 @@ legacy_page = "preserve"
 soc = "SM7675"
 summary = "Apple logo and early userland; reboot under investigation"
 repository_id = 1426957485
-revision = "325fb593659f1881b71249bf93491ce53e19d504"
+revision = "215a7880d4469fefa2a5286045dd63b81e7c7200"
 board = "uke"
 os_profile = "ipados-27.0.1-24A446"
-components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "Adreno740", "AdrenoMetal", "AdrenoFirmware", "AdrenoPM4", "ArmSmmu4K", "AirNir", "Sm7675Platform", "GopFramebuffer", "QcomGeniSpi", "ShengNovatekTouch", "ShengHidInput", "ShengUfs", "VirtioMmioBlock", "RamBlock", "VerifiedRoot", "SoftwareAES"]
-record_state = "available"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "Adreno740", "AdrenoMetal", "AdrenoFirmware", "AdrenoPM4", "ArmSmmu4K", "AirNir", "Sm7675Platform", "GopFramebuffer", "QcomGeniSpi", "ShengNovatekTouch", "ShengHidInput", "ShengUfs", "VirtioMmioBlock", "RamBlock", "VerifiedRoot", "SoftwareAES", "Ath12kWifi"]
+record_state = "invalid"
+record_error = "Unterminated string (at end of document)"
 
 [[device]]
 name = "uke-imposterissus13"
@@ -4593,6 +5369,21 @@ format = 2
 legacy_page = "link"
 repository_id = 1452106484
 revision = "1f23c3d7e57ff81e474ddc20908986bf85bf2864"
+board = "uke"
+soc = "SM7675"
+os_profile = "ipados-27.0.1-24A446"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState", "Adreno740", "AdrenoMetal", "AdrenoFirmware", "AdrenoPM4", "ArmSmmu4K", "AirNir", "Sm7675Platform", "GopFramebuffer", "QcomGeniSpi", "ShengNovatekTouch", "ShengHidInput", "ShengUfs", "VirtioMmioBlock", "RamBlock", "VerifiedRoot", "SoftwareAES"]
+record_state = "available"
+
+[[device]]
+name = "uke-nsr-xine"
+repository = "NSR-XINE/UniXNU-uke"
+title = "Xiaomi Pad 7 (NSR-XINE)"
+title_zh = "Xiaomi Pad 7 (NSR-XINE)"
+format = 2
+legacy_page = "link"
+repository_id = 1428838048
+revision = "325fb593659f1881b71249bf93491ce53e19d504"
 board = "uke"
 soc = "SM7675"
 os_profile = "ipados-27.0.1-24A446"
@@ -4698,13 +5489,13 @@ title_zh = "Xiaomi 12S Pro (unicorn, SM8475): UniXNU UEFI bring-up"
 format = 2
 legacy_page = "link"
 repository_id = 1445946029
-revision = "a99b5c1d2128894519948eeee9faa49a7bc58021"
+revision = "d2d600172753692238f90abe037f9f65b20cade5"
 board = "unicorn"
 soc = "SM8475"
 os_profile = "ipados-18.7.10-22H374"
 components = ["PongPlatform24", "XnuPrelink"]
 record_state = "invalid"
-record_error = "zhouzhoublm/UniXNU-unicorn: components without an area: ['XnuPrelink']"
+record_error = "zhouzhoublm/UniXNU-unicorn/unit-evidence-20261118: invalid status"
 
 [[device]]
 name = "unicorn-luorogers"
@@ -4797,11 +5588,11 @@ title_zh = "Redmi K70 (qusno1)"
 format = 2
 legacy_page = "link"
 repository_id = 1449918664
-revision = "ecd77f51b57d808d55f94691f9dfc986f36075ea"
+revision = "2b350fb0ed773978e59f5fceb595ca0edf93648a"
 board = "vermeer"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
-components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "ShengUfs"]
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "ShengUfs", "RamBlock"]
 record_state = "available"
 
 [[device]]
@@ -4906,7 +5697,7 @@ title_zh = "Xiaomi Redmi Pad SE 11\" (xun)"
 format = 1
 legacy_page = "link"
 repository_id = 1454541793
-revision = "ca60c310870aea911da794ca91eeaca94c2f3c84"
+revision = "dd7d9df8d3a552b38c502fb52bad40101089ef44"
 board = "xun"
 soc = "SM6225"
 
@@ -4939,6 +5730,22 @@ revision = "eb489285a1d9153872f00c93ebb519a269b249b5"
 board = "zeta"
 
 [[device]]
+name = "zeus"
+repository = "amethyst8118/UniXNU-zeus"
+title = "Xiaomi 12 Pro (zeus)"
+title_zh = "Xiaomi 12 Pro (zeus)"
+format = 2
+legacy_page = "link"
+repository_id = 1459230476
+revision = "99842e2adefaad244e609424c53a9ccb5aca6e13"
+board = "zeus"
+soc = "SM8450"
+os_profile = "ios-26.5.2-23F84"
+components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot"]
+record_state = "invalid"
+record_error = "amethyst8118/UniXNU-zeus: device.name must match board.toml"
+
+[[device]]
 name = "zizhan"
 repository = "qiumochen/UniXNU-zizhan"
 title = "Xiaomi MIX Fold 2 (zizhan, SM8475): UniXNU bring-up derived from Pong"
@@ -4963,7 +5770,7 @@ legacy_page = "preserve"
 soc = "SM8650"
 summary = "Read-only UFS APFS root; user mapping stops at MEND"
 repository_id = 1432118290
-revision = "ef13dcc71b9ca97bde15381d51fe74aeff81f854"
+revision = "8067bd3836bde6a201f657109818562c3aa3f790"
 board = "zorn"
 os_profile = "ipados-17.7.11-21H461"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "AppleKeyStoreState", "RamBlock", "VerifiedRoot", "GopFramebuffer", "XnuPrelink", "DarwinBoot"]

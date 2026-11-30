@@ -1,3 +1,4 @@
+from pathlib import Path
 """Command line of the UniXNU build driver."""
 import argparse
 import json
@@ -5,7 +6,7 @@ import platform
 import shutil
 import sys
 
-from . import bootimg, components, feeds, firmware, ipsw, kernel, package, patches, payload, pipeline, profiles, runtime, tree, userdata, vendor_boot
+from . import bootimg, components, feeds, firmware, ipsw, kernel, package, patches, payload, pipeline, profiles, runtime, toolchain, tree, userdata, vendor_boot
 from .config import LOCAL_KINDS, Context, parse_config
 from .util import Error, expand, git, log
 
@@ -25,12 +26,16 @@ def common():
         p.add_argument(f'--local-{kind}', metavar='DIR', help=f'use DIR as the {kind} directory (beats --local)')
     p.add_argument('--local-module', action='append', metavar='[KIND:]NAME=PATH', help='use PATH for one module (beats everything)')
     p.add_argument('--uefi', metavar='DIR', help='Mu-Silicium checkout for the device (uefi-sheng); or UNIXNU_UEFI')
+    p.add_argument('--clang-bin', metavar='DIR', help='EDK II clang, lld-link, llvm-lib and llvm-rc directory; or CLANG_BIN')
     p.add_argument('--edk2', metavar='DIR', help='Mu_Basecore checkout; or UNIXNU_EDK2')
+    p.add_argument('--kernel-sdk', metavar='DIR', help='exported iPhoneOS SDK for kernel and prelink; or UNIXNU_KERNEL_SDK')
+    p.add_argument('--kernel-tools', metavar='DIR', help='exported toolchain bin directory for kernel and prelink; or UNIXNU_KERNEL_TOOLS')
     p.add_argument('--kernelcache', metavar='FILE', help='original decompressed kernelcache; or UNIXNU_KERNELCACHE')
     p.add_argument('--skip-prelink', action='store_true', help='kernel/prelink: copy the built native kernel to kernel.macho without adding kernelcache kexts')
     p.add_argument('--skip-preflight', action='store_true', help='skip the board preflight scripts of the firmware step')
     p.add_argument('--kernel', metavar='FILE', help='prelinked kernel Mach-O for the payload (default: the kernel step output)')
     p.add_argument('--kernel-arg', action='append', metavar='NAME[=VALUE]', help='extra kernel boot argument (repeatable)')
+    p.add_argument('--boot-menu-theme', metavar='THEME', help='boot menu theme: default or oc-like; or UNIXNU_BOOT_MENU_THEME')
     p.add_argument('--trust-cache', metavar='FILE', help='trust cache bundle for the payload')
     p.add_argument('--owner-trust-cache', metavar='FILE', help='owner-signed trust cache bundle that carries the original caches and extra modules; replaces --trust-cache and skips the board allow-list')
     p.add_argument('--skip-setup', action='store_true', help='mark Setup as done in the Data seed, so the Hello pages are skipped (needs --data-ramdisk; optional)')
@@ -95,7 +100,7 @@ def need_uefi(ctx):
     return uefi
 
 
-REFERENCES = {'kernel': ('xnu', 'libplatform', 'libdispatch', 'AvailabilityVersions', 'libpthread', 'corecrypto-2023', 'IOStorageFamily'), 'package': ('edk2',), 'firmware': ('edk2',)}
+REFERENCES = {'kernel': ('xnu', 'libplatform', 'libdispatch', 'AvailabilityVersions', 'libpthread', 'corecrypto-2023', 'IOStorageFamily', 'IOHIDFamily'), 'package': ('edk2',), 'firmware': ('edk2',)}
 
 
 def prepare(ctx, steps=()):
@@ -163,21 +168,39 @@ def cmd_build(ctx):
             return
     if 'kernel' in steps:
         ctx.need_config()
+    if 'payload' in steps:
+        payload.begin_build(ctx)
     if 'firmware' in steps:
         need_uefi(ctx)   # fail before fetching anything
+        firmware.preflight_toolchain(ctx)
     modules = prepare(ctx, steps + (['kernel'] if 'prelink' in steps else []))
+    if 'kernel' in steps:
+        kernel.preflight(ctx)
+    source_gpu_abi = None
+    builds_kernel = 'kernel' in steps or 'prelink' in steps
+    if 'payload' in steps:
+        runtime_spec = ctx.board.get('payload', {}).get('runtime')
+        if (runtime_spec and runtime_spec.get('enabled', True) and
+                runtime_spec.get('gpu_addon', True) and not ctx.args.gpu_addon):
+            source_gpu_abi = kernel.adreno_abi_sha256(ctx)
+        if source_gpu_abi and not builds_kernel:
+            kernel.require_adreno_abi(expand(ctx.args.kernel or ctx.work / 'kernel/kernel.macho'), source_gpu_abi)
     if 'payload' in steps or 'runtime' in steps:
         runtime.prepare(ctx, kernel_build='kernel' in steps)
-    if 'kernel' in steps:
-        kernel.build(ctx, modules)
-        kernel.prelink(ctx)
-    elif 'prelink' in steps:
-        kernel.prelink(ctx)
+    elif 'kernel' in steps and ctx.args.data_ramdisk:
+        runtime.bind_seed(ctx, Path(ctx.args.data_ramdisk).expanduser().resolve(), kernel_build=True)
+    if builds_kernel:
+        with toolchain.environment(ctx):
+            adreno_abi = kernel.build(ctx, modules) if 'kernel' in steps else None
+            kernel.prelink(ctx, adreno_abi)
     if 'package' in steps:
         package.build(ctx, modules, ctx.args.target)
     if 'payload' in steps:
+        if source_gpu_abi and builds_kernel:
+            kernel.require_adreno_abi(expand(ctx.args.kernel or ctx.work / 'kernel/kernel.macho'), source_gpu_abi)
         ctx.uefi = ctx.option('uefi', 'UNIXNU_UEFI')
         payload.build(ctx)
+        payload.finish_build(ctx)
     if 'firmware' in steps:
         firmware.build(ctx, modules, need_uefi(ctx), package.edk2_dir(ctx, modules), ctx.args.target)
 
@@ -187,12 +210,17 @@ def cmd_bootimg(ctx):
     uefi = need_uefi(ctx)
     fd = expand(ctx.args.fd) if ctx.args.fd else firmware.fd_path(ctx, uefi, ctx.args.target)
     dtb = ctx.option('dtb', 'UNIXNU_DTB')
+    if dtb is None:
+        configured_dtb = ctx.board.get('bootimg', {}).get('dtb')
+        dtb = ctx.tree / configured_dtb if configured_dtb else None
     ramdisk = None
     if ctx.args.ramdisk and ctx.args.ramdisk != 'none':
         ramdisk = expand(ctx.args.ramdisk)
     elif not ctx.args.ramdisk and payload.paths(ctx)[1].is_file():
         ramdisk = payload.paths(ctx)[1]
         log(f'ramdisk: {ramdisk} (use --ramdisk none for an empty one)')
+    if ctx.args.ramdisk != 'none' and (not ctx.args.ramdisk or ramdisk.resolve() == payload.paths(ctx)[1].resolve()):
+        payload.require_complete(ctx)
     if ramdisk is None:
         log('ramdisk: empty; build payload or pass --ramdisk FILE to include configured boot entries')
     bootimg.build(ctx, uefi, fd, dtb, ramdisk, expand(ctx.args.output) if ctx.args.output else None)
@@ -316,9 +344,7 @@ def cmd_release(ctx):
     cmd_build(ctx)
     log('step pack')
     args.fd = args.ramdisk = args.output = None
-    # The boot image's device tree is built by a firmware preflight script; [bootimg] dtb names it relative to the build tree.
-    dtb = ctx.board.get('bootimg', {}).get('dtb')
-    args.dtb = str(ctx.tree / dtb) if dtb else None
+    args.dtb = None
     cmd_bootimg(ctx)
     log('step verify')
     files = pipeline.outputs(ctx)

@@ -1,5 +1,9 @@
 # Adreno740
 
+::: warning LLM-Docs progress and PR requirement
+Before modifying `Adreno740` or submitting a GPU pull request, check [UniXNU/LLM-Docs](https://github.com/UniXNU/LLM-Docs) for current progress, boot arguments, known limits, and previous findings. Any GPU pull request must update `UniXNU/LLM-Docs` and cross-link both pull requests per [CONTRIBUTING.md](https://github.com/UniXNU/LLM-Docs/blob/main/CONTRIBUTING.md).
+:::
+
 Adreno740 implements the A740 kernel GPU interface on SM8550. It owns GPU memory mappings, command submission, fences and CP/GMU initialization. The board supplies firmware, power votes and display integration. See the [GPU adaptation procedure](/porting/gpu).
 
 ## Runtime path
@@ -20,6 +24,8 @@ The task's GPU role selects its foreground or background request. Ring 0 takes p
 Each ring tracks its queued context and page table. The CP records the executed table after `CP_SMMU_TABLE_UPDATE`, and preemption restores that snapshot. Context switching saves GMEM, runs the performance-counter SRAM postamble and holds the GMU keepalive vote until the incoming WPTR is restored. Read pointers come from each ring's own shadow. Active jobs retain their ring identity when the fence-history table wraps.
 
 The reference enables mode 2 with `gpu-preempt=2`. Mode 1 sends only low/background requests to ring 1; mode 0 uses one ring. CPU-only page-table switching also uses ring 0. The switch watchdog is 1 s. A failed switch disables further preemption and recovery replays pending work on ring 0; diagnostics retain the failure.
+
+Scheduling recovery replays every unfinished job from the oldest fence. A captured SMMU fault selects guilty-job recovery and records the fault before reset. Each failed switch contributes one timeout. GPU trace event 70 records the recovery fence, completed prefix, replay count, policy flags and SMMU registers.
 
 ## Build and verification
 

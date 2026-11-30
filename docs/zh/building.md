@@ -62,6 +62,21 @@ cp unixnu.example.toml unixnu.local.toml
 前一条成功后再执行下一条。[内核准备](/zh/guide/build-kernel)说明归档、ABI 和预链接要求，
 [固件集成](/zh/porting/uefi-firmware#required-integration)说明必需的 DSC/FDF 模块。
 
+标准 `unixnu` 命令在终端中自动为状态前缀着色：蓝色表示进度，绿色表示完成，
+黄色表示警告，红色表示失败。pip、CMake 和编译器诊断也会着色。重定向、
+`--json`、`NO_COLOR` 和 `TERM=dumb` 保持无色，各步骤日志文件保留纯文本。
+
+源码存储编译在 `<tree>/build/sheng-source-storage/` 保存每个源文件的完整日志，失败时打印末尾 6000 个字符。runtime Metal 库清单使用系统临时目录挂载附加 cryptex，构建输出可以位于已挂载的磁盘镜像中。
+
+同时保存完整命令输出：
+
+```sh
+python3 scripts/build-log.py --log out/build.log -- ./unixnu build kernel
+```
+
+可选包装器返回原命令的退出码。`--color never` 关闭颜色；未设置 `NO_COLOR` 时，
+`--color always` 可在重定向输出中启用颜色。
+
 | 步骤 | 预期输出 |
 | --- | --- |
 | 内核 | `<output>/kernel/kernel.macho` 和构建/预链接日志 |
@@ -155,6 +170,10 @@ cp out/<device>/<os_profile>/<config>/kernel/kernel.macho \
 
 workflow 运行 kernel、userdata 和 payload。package、firmware 和 boot image 命令在受支持的 macOS 或 Linux 主机上执行。使用托管构建前检查 workflow 和账户 runner 配置。
 
+### Sheng macOS lab
+
+[sheng macOS lab workflow](https://github.com/UniXNU/UniXNU-sheng/actions/workflows/macos-lab.yml) 通过 `core_ref` 选择核心仓库版本，默认为 `main`。输入分支、标签或完整的 40 位 commit SHA，与本地核心仓库版本一致即可使用相同源码构建。`root_storage=false` 构建启动镜像，保留设备上已安装的根存储和 Data。
+
 ## Linux 主机
 
 安装脚本在 glibc Linux 上支持 apt、dnf、pacman 和 zypper。依赖已准备好时使用 `--package-manager none`，指定主机 LLVM 时使用 `--llvm-config FILE`。详见 [Linux 要求](/zh/guide/requirements#linux)。
@@ -207,6 +226,7 @@ Linux 路径使用相同的选定 profile、归档配方和预链接检查。随
 | `--kernelcache FILE` | 原始解压 kernelcache。 |
 | `--kernel FILE` | 负载使用的预链接内核。 |
 | `--kernel-arg NAME[=VALUE]` | 额外内核参数；与 `[payload] kernel_args` 同名时替换，可重复。 |
+| `--boot-menu-theme THEME` | `EFI/UniXNU/unixnu.toml` 使用的启动菜单主题：`default` 或 `oc-like`。 |
 | `--trust-cache FILE` | trust cache 包。 |
 | `--owner-trust-cache FILE` | owner 签名的包，包含原始缓存和额外模块。替换 `--trust-cache`，并跳过板级允许列表。 |
 | `--data-ramdisk FILE` | Data ramdisk 种子。 |
@@ -244,6 +264,9 @@ tree/
 ### ipsw
 
 IPSW 按成员读取，远程 IPSW 不会整体下载。zip 目录和需要的成员通过 HTTP range 请求读取。解压的成员缓存在 `out/ipsw/<build>/`，并按 `board.toml [ipsw.sha256]` 的哈希校验。
+
+提取成员时最多并行预取 64 个 8 MiB 分块。通过 `UNIXNU_IPSW_JOBS` 设置 `1..64` 路并发，
+设为 `1` 关闭预取。断流分块重试成功后才写入缓存。日志显示提取进度、速度和预计剩余时间。
 
 镜像必须匹配 `[ipsw]` 的产品、版本、build、device class、chip ID 和 board ID。
 

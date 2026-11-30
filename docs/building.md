@@ -67,6 +67,22 @@ Run each command after the preceding one succeeds. [Kernel preparation](/guide/b
 explains archive/ABI requirements and prelink. [Firmware integration](/porting/uefi-firmware#required-integration)
 explains the required DSC/FDF modules.
 
+Standard `unixnu` commands color status prefixes in a terminal. Blue marks
+progress, green completion, yellow warnings and red failures. This includes pip,
+CMake and compiler diagnostics. Redirected output, `--json`, `NO_COLOR` and
+`TERM=dumb` remain uncolored. Per-step log files remain plain text.
+
+Source-storage compilation writes complete per-source logs under `<tree>/build/sheng-source-storage/`; failures print the last 6000 characters. Runtime Metal-library inventory mounts auxiliary cryptexes in the system temporary directory, so the build output may reside on an attached disk image.
+
+To also save the complete command output:
+
+```sh
+python3 scripts/build-log.py --log out/build.log -- ./unixnu build kernel
+```
+
+The optional wrapper returns the command's exit status. `--color never` disables
+colors; `--color always` enables them in redirected output unless `NO_COLOR` is set.
+
 | Step | Expected output |
 | --- | --- |
 | Kernel | `<output>/kernel/kernel.macho` and build/prelink logs |
@@ -164,6 +180,10 @@ The candidate names and the display or kernelcache inputs come from the device r
 
 The workflow runs kernel, userdata and payload. Package, firmware and boot image commands run locally on supported macOS or Linux hosts. Check the workflow and account runner settings before using hosted builds.
 
+### Sheng macOS lab
+
+The [sheng macOS lab workflow](https://github.com/UniXNU/UniXNU-sheng/actions/workflows/macos-lab.yml) selects the core checkout through `core_ref`, which defaults to `main`. Use a branch, tag or full 40-character commit SHA. Set it to the local core revision for a matching CI build. `root_storage=false` builds the boot image while retaining the installed root storage and Data.
+
 ## Linux host
 
 The installer supports apt, dnf, pacman and zypper on glibc Linux. Use `--package-manager none` with prepared dependencies and `--llvm-config FILE` for a specific host LLVM. See [Linux requirements](/guide/requirements#linux).
@@ -216,6 +236,7 @@ The Linux path uses the same selected profiles, archive recipes and prelink chec
 | `--kernelcache FILE` | Original decompressed kernelcache. |
 | `--kernel FILE` | Prelinked kernel Mach-O for the payload. |
 | `--kernel-arg NAME[=VALUE]` | Extra kernel argument. A name already in `[payload] kernel_args` is replaced. Repeatable. |
+| `--boot-menu-theme THEME` | Boot menu theme for `EFI/UniXNU/unixnu.toml`: `default` or `oc-like`. |
 | `--trust-cache FILE` | Trust cache bundle. |
 | `--owner-trust-cache FILE` | Owner-signed bundle with the original caches and extra modules. Replaces `--trust-cache` and skips the board allow-list. |
 | `--data-ramdisk FILE` | Data ramdisk seed. |
@@ -253,6 +274,10 @@ Modules are symbolic links to their sources. Scripts are copied. The device `pac
 ### ipsw
 
 The IPSW is read member by member. A remote IPSW is never downloaded as a whole. The zip directory and each needed member are read with HTTP range requests. Extracted members are cached in `out/ipsw/<build>/` and checked against the sha256 pins in `board.toml [ipsw.sha256]`.
+
+Member extraction prefetches up to 64 ranges of 8 MiB. Set `UNIXNU_IPSW_JOBS` to
+`1..64` to change concurrency; `1` disables prefetch. Interrupted ranges are retried
+before caching. Output shows extraction progress, speed and estimated remaining time.
 
 The image must match `[ipsw]`: product, version, build, device class, chip ID and board ID.
 

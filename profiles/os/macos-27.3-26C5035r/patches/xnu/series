@@ -6,6 +6,7 @@ arch:../../../patches/xnu-12377/darwin26-syscalls.patch
 arch:../../../patches/xnu-12377/darwin26-kpi.patch
 arch:../../../patches/xnu-12377/darwin26-shared-region.patch
 ../xnu-12377/macos-machine-config.patch
+../xnu-12377/macos-disable-ios-cs-enforcement.patch
 ../xnu-12377/macos-target-kernel.patch
 ../xnu-12377/macos-darwin26-kpi.patch
 ../xnu-12377/macos-owner-data-firmlinks.patch
@@ -13,6 +14,7 @@ arch:../../../patches/xnu-12377/darwin26-shared-region.patch
 ../xnu-12377/macos-verbose-text-console.patch
 ../xnu-12377/macos-user-address-space.patch
 ../xnu-12377/macos-union-one-volume.patch
+../xnu-12377/macos-union-shutdown.patch
 ../xnu-12377/macos-kqworkloop-limits.patch
 ../xnu-12377/macos-exec-log.patch
 ../xnu-12377/macos-apfs-boot-shim.patch
@@ -54,3 +56,10 @@ arch:../../../patches/xnu-12377/darwin26-shared-region.patch
 ../xnu-12377/window-outside-memory-adoption.patch
 ../xnu-12377/contig-search-report.patch
 ../xnu-12377/kmem-alloc-failure-report.patch
+../xnu-12377/macos-4k-zone-va-budget.patch
+../xnu-12377/macos-swapin-io-priority.patch
+../xnu-12377/cshash-signed-text-revalidation.patch
+../xnu-12377/cshash-compressed-text-revalidation.patch
+../xnu-12377/macos-addon-applications.patch
+../xnu-12377/macos-vmm-present-proc-filter.patch
+../xnu-12377/macos-corebrightness-physical-blcontrol.patch
