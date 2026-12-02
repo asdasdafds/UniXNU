@@ -89,6 +89,10 @@ def main():
                 for name in ('backboardd', '.GlobalPreferences'):
                     merge(mount, home, name, dict(CAEnableDeepFramebuffer=False,
                           CAEnableFramebufferCompression=False, CAEnableIOSurfaceCompression=False))
+            # Without an offline dictation status (assistantd writes it once its speech assets resolve, which they do not
+            # here), AFDictationConnection keeps no installed-language cache and re-announces a dictation availability change
+            # on every availability query; the iPhone keyboard's dock queries again on each announcement and rebuilds in a loop.
+            merge(mount, 'mobile', 'com.apple.assistant.support', {'Offline Dictation Status': {}})
         finally:
             subprocess.run(['hdiutil', 'detach', device], check=True)
         base = work / 'base.dbr'
