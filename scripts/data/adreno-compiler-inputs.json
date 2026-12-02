@@ -80,6 +80,7 @@
     "patches/mesa/turnip-darwin-bo-cache-trim.patch",
     "patches/mesa/turnip-m49-r21-and-abi-fixes.patch",
     "patches/mesa/mesa-darwin-os-misc-sysctl.patch",
+    "patches/mesa/turnip-darwin-fence-watcher-qos.patch",
     "patches/mesa/turnip-a810-sysmem-ccu.patch",
     "patches/mesa/turnip-darwin-first-alloc-failure.patch",
     "patches/mesa/turnip-a810-no-host-image-copy.patch",
