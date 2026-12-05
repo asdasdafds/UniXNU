@@ -441,7 +441,9 @@ def verify_tail_call_br(
     if cur < sym_start:
         if 0 <= tracked <= 7:
             return 'leaf_arg'
-        if 'OUTLINED_FUNCTION_' in sym_name and 0 <= tracked <= 17:
+        # The machine outliner's tail call: the caller set the target, in a caller-saved or a callee-saved register
+        # (x19-x28, a function pointer kept across calls); never x18, the frame pointer or the link register.
+        if 'OUTLINED_FUNCTION_' in sym_name and (0 <= tracked <= 17 or 19 <= tracked <= 28):
             return 'outlined_tail_call'
     return None
 

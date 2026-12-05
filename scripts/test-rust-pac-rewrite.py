@@ -127,6 +127,7 @@ for label, tc_insns, sname in [
     ('bl_ret', [enc_bl(base, base + 0x100), enc_mov_x(1, 0), enc_br(1)], '_tc_bl'),
     ('leaf_arg', [enc_br(0)], '_tc_leaf'),
     ('outlined', [enc_mov_x(0, 21), enc_br(8)], '_OUTLINED_FUNCTION_1'),
+    ('outlined_callee_saved', [enc_add_sp(0x30) & ~0x1f | 8, enc_mov_x(0, 25), enc_br(23)], '_OUTLINED_FUNCTION_38'),
 ]:
     buf, syms, secs = make_env(tc_insns, sym_name=sname)
     c = mod.rewrite_image_bytes(buf, syms, {1}, 0x1000, 0x3000, 0, 0, secs)
@@ -196,6 +197,14 @@ struct.pack_into('<H', buf_bad, 0x1800, 0x4000)
 try:
     mod.rewrite_image_bytes(buf_bad, syms_bad, {1}, 0x1000, 0x3000, 0, 0, secs_bad)
     raise AssertionError('Expected fail-closed error for broken JT in outlined symbol')
+except RuntimeError:
+    pass
+
+# 8b. An outlined tail call through x18 (the platform register) still fails closed
+buf_x18, syms_x18, secs_x18 = make_env([enc_nop(), enc_br(18)], sym_name='_OUTLINED_FUNCTION_2')
+try:
+    mod.rewrite_image_bytes(buf_x18, syms_x18, {1}, 0x1000, 0x3000, 0, 0, secs_x18)
+    raise AssertionError('Expected fail-closed error for an outlined br x18')
 except RuntimeError:
     pass
 
