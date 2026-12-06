@@ -6,6 +6,7 @@ Output (ignored, never committed): build/adreno-metal-plugin/NativeAdrenoMetal.b
 trust.json with its CDHash. The bundle is staged into the Data seed by add-gpu-plugin-data.py and trusted through an extra
 owner trust module (make-owner-trust-bundle.py); neither changes the original trust modules, AMFI or any Apple signature."""
 import argparse
+import os
 import hashlib
 import json
 import plistlib
@@ -123,6 +124,17 @@ if IOS27:
     subprocess.run([sys.executable, ROOT / 'scripts/rust-pac-rewrite.py', exe, OUT / 'NativeAdrenoMetal.map', 'libadreno_metal_bridge_pac.a'],
                    check=True)
 subprocess.run(['strip', '-x', exe], check=True)
+# NATIVE_METAL_EXECUTABLE: an executable built by NativeMetal's tools/build_ios_bundle.py (the native Metal driver, no
+# metal2vulkan or Turnip) takes the AdrenoMetal executable's place; the bundle around it, its signature and trust.json follow.
+native_metal = os.environ.get('NATIVE_METAL_EXECUTABLE')
+if native_metal:
+    shutil.copyfile(native_metal, exe)
+    exe.chmod(0o755)
+    manifest = json.loads((resources / 'gpu-build.json').read_text())
+    manifest['native_metal'] = {'executable': native_metal,
+                                'sha256': hashlib.sha256(Path(native_metal).read_bytes()).hexdigest()}
+    (resources / 'gpu-build.json').write_text(json.dumps(manifest, indent=2)+'\n')
+    print('NOTE: NativeAdrenoMetal executable from NativeMetal:', native_metal)
 # The linker writes the debug symbols of the Rust bridge next to the executable; keep them beside the bundle, not in the image.
 symbols = OUT / 'NativeAdrenoMetal.dSYM'
 shutil.rmtree(symbols, ignore_errors=True)
