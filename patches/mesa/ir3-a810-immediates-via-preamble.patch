@@ -1,0 +1,16 @@
+diff --git a/src/freedreno/ir3/ir3_preamble.c b/src/freedreno/ir3/ir3_preamble.c
+index 475d77c..6d92c64 100644
+--- a/src/freedreno/ir3/ir3_preamble.c
++++ b/src/freedreno/ir3/ir3_preamble.c
+@@ -11,7 +11,10 @@
+ bool
+ ir3_imm_const_to_preamble(struct ir3 *ir, struct ir3_shader_variant *so)
+ {
+-   if (!ir->compiler->info->props.load_shader_consts_via_preamble) {
++   /* gen8 (Adreno 810): immediates uploaded with CP_LOAD_STATE6 do not reliably reach every wave, so the
++    * preamble writes them even when the driver also uploads them.
++    */
++   if (!ir->compiler->info->props.load_shader_consts_via_preamble && ir->compiler->gen < 8) {
+       return false;
+    }
+ 
