@@ -1,0 +1,30 @@
+diff --git a/src/freedreno/ir3/ir3_shader.h b/src/freedreno/ir3/ir3_shader.h
+--- a/src/freedreno/ir3/ir3_shader.h
++++ b/src/freedreno/ir3/ir3_shader.h
+@@ -623,6 +623,12 @@
+     * anywhere (e.g., as the target of alias.rt).
+     */
+    bool fragdata_dynamic_remap;
++
++   /* The largest workgroup a compute shader with a variable workgroup size may run with, which limits its registers when it
++    * uses barriers (0: compiler->max_variable_workgroup_size). A driver that may report a smaller limit to the API sets it to
++    * avoid spilling.
++    */
++   uint32_t max_variable_workgroup_size;
+ };
+ 
+ struct ir3_shader_output {
+diff --git a/src/freedreno/ir3/ir3_ra.c b/src/freedreno/ir3/ir3_ra.c
+index aea9217..7a88db1 100644
+--- a/src/freedreno/ir3/ir3_ra.c
++++ b/src/freedreno/ir3/ir3_ra.c
+@@ -2733,7 +2733,8 @@ calc_limit_pressure_for_cs_with_barrier(struct ir3_shader_variant *v,
+          threads_per_wg = compiler->info->threadsize_base * (double_threadsize ? 2 : 1);
+       } else {
+          /* We have to expect the worst case. */
+-         threads_per_wg = compiler->max_variable_workgroup_size;
++         threads_per_wg = v->shader_options.max_variable_workgroup_size ?
++            v->shader_options.max_variable_workgroup_size : compiler->max_variable_workgroup_size;
+       }
+    } else {
+       threads_per_wg = v->local_size[0] * v->local_size[1] * v->local_size[2];
