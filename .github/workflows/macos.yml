@@ -326,7 +326,7 @@ jobs:
               [ -n "$f" ] && [ -f "$f" ] && cp "$f" "$stage/$key.$(basename "$f")"
             done
           fi
-          find "$work" -maxdepth 2 \( -name inputs.json -o -name payload.json \) -exec cp {} "$stage/" \;
+          find "$work" -maxdepth 2 \( -name inputs.json -o -name payload.json -o -name payload.img \) -exec cp {} "$stage/" \;
           (cd "$stage" && shasum -a 256 $(find . -type f | sort) > SHA256SUMS)
           cat "$stage/SHA256SUMS"
           tar -C "$stage" -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_PASSPHRASE \
