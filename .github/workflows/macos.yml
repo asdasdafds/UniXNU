@@ -184,6 +184,9 @@ jobs:
           # with rust-src (arm64e std is built from source), as the device repository's gpu-addon workflow sets them up.
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
           rustup toolchain install 1.98.0 --profile minimal --component rust-src --target aarch64-apple-ios
+          # Turnip (Mesa): glslangValidator, glslc, SPIR-V tools, and bison 3.8 (Xcode's bison 2.3 fails ir3_parser; keg-only)
+          brew install glslang shaderc spirv-tools bison
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           if ! command -v unifdef >/dev/null; then
             brew install unifdef
             echo "$(brew --prefix unifdef)/bin" >> "$GITHUB_PATH"
