@@ -180,6 +180,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ipsw" && tar -xzf "$RUNNER_TEMP/ipsw.tgz" -C "$RUNNER_TEMP/ipsw"
           sudo install -m 755 "$RUNNER_TEMP/ipsw/ipsw" /usr/local/bin/ipsw
           ipsw version
+          # The GPU add-on: llvm-as for the bridge's AIR fixtures (keg-only Homebrew LLVM on PATH) and the bridge's pinned Rust
+          # with rust-src (arm64e std is built from source), as the device repository's gpu-addon workflow sets them up.
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          rustup toolchain install 1.98.0 --profile minimal --component rust-src --target aarch64-apple-ios
           if ! command -v unifdef >/dev/null; then
             brew install unifdef
             echo "$(brew --prefix unifdef)/bin" >> "$GITHUB_PATH"
