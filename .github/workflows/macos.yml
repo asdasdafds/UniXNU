@@ -63,6 +63,14 @@ on:
         description: Mark Setup as done in the Data seed
         type: boolean
         default: false
+      os:
+        description: OS profile passed as --os to every step (empty uses board.toml's os_profile)
+        required: false
+        default: ""
+      seed_run:
+        description: owner/repo:run_id of an encrypted Data seed artifact (asteroids-data-seed-encrypted), decrypted with ARTIFACT_PASSPHRASE
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -96,6 +104,7 @@ jobs:
       UNIXNU_IPSW: ${{ inputs.ipsw_url }}
       DEFCONFIG: ${{ inputs.defconfig }}
       STEPS: ${{ inputs.steps }}
+      OS_ARGS: ${{ inputs.os != '' && format('--os {0}', inputs.os) || '' }}
     steps:
       - name: Check out UniXNU
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -216,6 +225,24 @@ jobs:
       # starts over. Nothing derived from Apple binaries is cached (no IPSW, kernelcache, prelinked kernel or archives).
       # The tree holds host tools XNU's build compiles for the runner's CPU (SETUP/replacecontents and others), so an x64
       # runner keeps its own entries; arm64's keys are unchanged.
+      - name: Data seed from an encrypted artifact
+        if: inputs.seed_run != '' && contains(inputs.steps, 'payload')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED_RUN: ${{ inputs.seed_run }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+        run: |
+          repo=${SEED_RUN%%:*}; run=${SEED_RUN##*:}
+          id=$(gh api "repos/$repo/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name=="asteroids-data-seed-encrypted") | .id')
+          [ -n "$id" ] || { echo "::error::no seed artifact in $SEED_RUN"; exit 1; }
+          gh api "repos/$repo/actions/artifacts/$id/zip" > "$RUNNER_TEMP/seed.zip"
+          mkdir -p "$RUNNER_TEMP/seed" && unzip -q -o "$RUNNER_TEMP/seed.zip" -d "$RUNNER_TEMP/seed"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$RUNNER_TEMP/seed/data-seed.tar.gz.enc" -pass env:ARTIFACT_PASSPHRASE \
+            | tar -xz -C "$RUNNER_TEMP/seed"
+          cat "$RUNNER_TEMP/seed/inputs.txt"
+          (cd "$RUNNER_TEMP/seed" && grep data.dbr inputs.txt | sed 's|out-seed/||' | shasum -a 256 -c -)
+          mv "$RUNNER_TEMP/seed/data.dbr" "$RUNNER_TEMP/data.dbr"
+
       - name: Restore the XNU build tree
         id: xnu-cache
         uses: actions/cache/restore@v4
@@ -250,13 +277,13 @@ jobs:
           # prepare-xnu-source.py lists Apple sources through the GitHub API; anonymous calls from hosted runners hit
           # the shared rate limit (HTTP 403).
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./unixnu build kernel
+        run: ./unixnu build kernel $OS_ARGS
 
       - name: Build userdata
         id: userdata
         if: contains(inputs.steps, 'userdata')
         run: |
-          ./unixnu build userdata
+          ./unixnu build userdata $OS_ARGS
           df -h "$GITHUB_WORKSPACE"
 
       - name: Build payload
@@ -277,7 +304,42 @@ jobs:
           fi
           if [ -f "$RUNNER_TEMP/data.dbr" ]; then args+=(--data-ramdisk "$RUNNER_TEMP/data.dbr"); fi
           if [ "$SKIP_SETUP" = true ]; then args+=(--skip-setup); fi
-          ./unixnu build payload "${args[@]}"
+          ./unixnu build payload $OS_ARGS "${args[@]}"
+
+      - name: Encrypt the kernel and runtime outputs
+        id: outputs
+        if: steps.payload.outcome == 'success'
+        env:
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+          BOARD: ${{ steps.check.outputs.board }}
+        run: |
+          [ -n "$ARTIFACT_PASSPHRASE" ] || { echo "::error::No ARTIFACT_PASSPHRASE secret"; exit 1; }
+          stage="$RUNNER_TEMP/outputs"; mkdir -p "$stage"
+          kernel=$(ls -d out/"$BOARD"/*/*/kernel | head -1)
+          work=$(dirname "$kernel")
+          cp -a "$kernel" "$stage/kernel"
+          gen=$(find "$work" -name generated.json -print -quit)
+          if [ -n "$gen" ]; then
+            cp "$gen" "$stage/"
+            for key in gpu_addon trust_cache data_ramdisk; do
+              f=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or '')" "$gen" "$key")
+              [ -n "$f" ] && [ -f "$f" ] && cp "$f" "$stage/$key.$(basename "$f")"
+            done
+          fi
+          find "$work" -maxdepth 2 \( -name inputs.json -o -name payload.json \) -exec cp {} "$stage/" \;
+          (cd "$stage" && shasum -a 256 $(find . -type f | sort) > SHA256SUMS)
+          cat "$stage/SHA256SUMS"
+          tar -C "$stage" -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_PASSPHRASE \
+            -out "$RUNNER_TEMP/unixnu-outputs.tar.gz.enc"
+
+      - name: Upload the encrypted outputs
+        if: steps.outputs.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unixnu-${{ steps.check.outputs.board }}-outputs-encrypted
+          path: ${{ runner.temp }}/unixnu-outputs.tar.gz.enc
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Collect the text logs
         id: logs
