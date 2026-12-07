@@ -277,7 +277,9 @@ jobs:
           # prepare-xnu-source.py lists Apple sources through the GitHub API; anonymous calls from hosted runners hit
           # the shared rate limit (HTTP 403).
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./unixnu build kernel $OS_ARGS
+        run: |
+          ./unixnu defconfig "$DEFCONFIG" $OS_ARGS
+          ./unixnu build kernel $OS_ARGS
 
       - name: Build userdata
         id: userdata
