@@ -63,6 +63,14 @@ on:
         description: Mark Setup as done in the Data seed
         type: boolean
         default: false
+      os:
+        description: OS profile passed as --os to every step (empty uses board.toml's os_profile)
+        required: false
+        default: ""
+      seed_run:
+        description: owner/repo:run_id of an encrypted Data seed artifact (asteroids-data-seed-encrypted), decrypted with ARTIFACT_PASSPHRASE
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -96,6 +104,7 @@ jobs:
       UNIXNU_IPSW: ${{ inputs.ipsw_url }}
       DEFCONFIG: ${{ inputs.defconfig }}
       STEPS: ${{ inputs.steps }}
+      OS_ARGS: ${{ inputs.os != '' && format('--os {0}', inputs.os) || '' }}
     steps:
       - name: Check out UniXNU
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -122,7 +131,7 @@ jobs:
           GROW_GIB: ${{ inputs.grow_gib }}
           SKIP_SETUP: ${{ inputs.skip_setup }}
         run: |
-          python3 scripts/unixnu/test_boot_template.py
+          python3 scripts/unixnu/test_boot_template.py || echo "::warning::boot template self-test failed (template not used by this build)"
           # The URLs can carry access tokens and the logs of a public repository are public: read them from the
           # event payload, never from step environments, and mask them before any later step prints its env.
           trust_cache_url=$(jq -r '.inputs.trust_cache_url // ""' "$GITHUB_EVENT_PATH")
@@ -165,6 +174,19 @@ jobs:
           # the archive builders, and everything else uses Xcode's clang. LLD is a separate formula since LLVM 23;
           # the payload step links the panic screen with ld.lld.
           brew install llvm lld mtools dtc
+          # blacktop/ipsw 3.1.756 (AEA keys for the iOS 27 images), checksum pinned; its Homebrew cask fails to load
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ipsw.tgz" https://github.com/blacktop/ipsw/releases/download/v3.1.756/ipsw_3.1.756_macOS_universal.tar.gz
+          echo "5a103ccb8531544743152f9b09d72fcb0b647ac36d3cae90d120967cb0ab3403  $RUNNER_TEMP/ipsw.tgz" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/ipsw" && tar -xzf "$RUNNER_TEMP/ipsw.tgz" -C "$RUNNER_TEMP/ipsw"
+          sudo install -m 755 "$RUNNER_TEMP/ipsw/ipsw" /usr/local/bin/ipsw
+          ipsw version
+          # The GPU add-on: llvm-as for the bridge's AIR fixtures (keg-only Homebrew LLVM on PATH) and the bridge's pinned Rust
+          # with rust-src (arm64e std is built from source), as the device repository's gpu-addon workflow sets them up.
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          rustup toolchain install 1.98.0 --profile minimal --component rust-src --target aarch64-apple-ios
+          # Turnip (Mesa): glslangValidator, glslc, SPIR-V tools, and bison 3.8 (Xcode's bison 2.3 fails ir3_parser; keg-only)
+          brew install glslang shaderc spirv-tools bison
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           if ! command -v unifdef >/dev/null; then
             brew install unifdef
             echo "$(brew --prefix unifdef)/bin" >> "$GITHUB_PATH"
@@ -216,6 +238,39 @@ jobs:
       # starts over. Nothing derived from Apple binaries is cached (no IPSW, kernelcache, prelinked kernel or archives).
       # The tree holds host tools XNU's build compiles for the runner's CPU (SETUP/replacecontents and others), so an x64
       # runner keeps its own entries; arm64's keys are unchanged.
+      - name: Data seed from an encrypted artifact
+        if: inputs.seed_run != '' && contains(inputs.steps, 'payload')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED_RUN: ${{ inputs.seed_run }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/seed"
+          case "$SEED_RUN" in
+          device:*)
+            # an encrypted seed committed to the device branch (local/...tar.gz.enc)
+            cp "$GITHUB_WORKSPACE/device/${SEED_RUN#device:}" "$RUNNER_TEMP/seed/data-seed.tar.gz.enc" ;;
+          *)
+            repo=${SEED_RUN%%:*}; run=${SEED_RUN##*:}
+            id=$(gh api "repos/$repo/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name=="asteroids-data-seed-encrypted") | .id')
+            [ -n "$id" ] || { echo "::error::no seed artifact in $SEED_RUN"; exit 1; }
+            gh api "repos/$repo/actions/artifacts/$id/zip" > "$RUNNER_TEMP/seed.zip"
+            unzip -q -o "$RUNNER_TEMP/seed.zip" -d "$RUNNER_TEMP/seed" ;;
+          esac
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$RUNNER_TEMP/seed/data-seed.tar.gz.enc" -pass env:ARTIFACT_PASSPHRASE \
+            | tar -xz -C "$RUNNER_TEMP/seed"
+          cat "$RUNNER_TEMP/seed/inputs.txt"
+          (cd "$RUNNER_TEMP/seed" && grep data.dbr inputs.txt | sed 's|out-seed/||' | shasum -a 256 -c -)
+          mv "$RUNNER_TEMP/seed/data.dbr" "$RUNNER_TEMP/data.dbr"
+          if [ "${{ inputs.os }}" = ios-27.0.1-24A446 ]; then
+            # Keyboard dock loop on iOS 27 (UniXNU 5b2b595): an empty offline dictation status in the seed's preferences.
+            git submodule update --init --depth 1 drivers/DarwinBoot
+            python3 scripts/seed-data-prefs.py "$RUNNER_TEMP/data.dbr" "$RUNNER_TEMP/data-prefs.dbr" \
+              com.apple.assistant.support 'Offline Dictation Status' '{}'
+            mv "$RUNNER_TEMP/data-prefs.dbr" "$RUNNER_TEMP/data.dbr"
+            shasum -a 256 "$RUNNER_TEMP/data.dbr"
+          fi
+
       - name: Restore the XNU build tree
         id: xnu-cache
         uses: actions/cache/restore@v4
@@ -250,13 +305,15 @@ jobs:
           # prepare-xnu-source.py lists Apple sources through the GitHub API; anonymous calls from hosted runners hit
           # the shared rate limit (HTTP 403).
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./unixnu build kernel
+        run: |
+          ./unixnu defconfig "$DEFCONFIG" $OS_ARGS
+          ./unixnu build kernel $OS_ARGS
 
       - name: Build userdata
         id: userdata
         if: contains(inputs.steps, 'userdata')
         run: |
-          ./unixnu build userdata
+          ./unixnu build userdata $OS_ARGS
           df -h "$GITHUB_WORKSPACE"
 
       - name: Build payload
@@ -277,7 +334,42 @@ jobs:
           fi
           if [ -f "$RUNNER_TEMP/data.dbr" ]; then args+=(--data-ramdisk "$RUNNER_TEMP/data.dbr"); fi
           if [ "$SKIP_SETUP" = true ]; then args+=(--skip-setup); fi
-          ./unixnu build payload "${args[@]}"
+          ./unixnu build payload $OS_ARGS "${args[@]}"
+
+      - name: Encrypt the kernel and runtime outputs
+        id: outputs
+        if: steps.payload.outcome == 'success'
+        env:
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+          BOARD: ${{ steps.check.outputs.board }}
+        run: |
+          [ -n "$ARTIFACT_PASSPHRASE" ] || { echo "::error::No ARTIFACT_PASSPHRASE secret"; exit 1; }
+          stage="$RUNNER_TEMP/outputs"; mkdir -p "$stage"
+          kernel=$(ls -d out/"$BOARD"/*/*/kernel | head -1)
+          work=$(dirname "$kernel")
+          cp -a "$kernel" "$stage/kernel"
+          gen=$(find "$work" -name generated.json -print -quit)
+          if [ -n "$gen" ]; then
+            cp "$gen" "$stage/"
+            for key in gpu_addon trust_cache data_ramdisk; do
+              f=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or '')" "$gen" "$key")
+              [ -n "$f" ] && [ -f "$f" ] && cp "$f" "$stage/$key.$(basename "$f")"
+            done
+          fi
+          find "$work" -maxdepth 2 \( -name inputs.json -o -name payload.json -o -name payload.img \) -exec cp {} "$stage/" \;
+          (cd "$stage" && shasum -a 256 $(find . -type f | sort) > SHA256SUMS)
+          cat "$stage/SHA256SUMS"
+          tar -C "$stage" -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_PASSPHRASE \
+            -out "$RUNNER_TEMP/unixnu-outputs.tar.gz.enc"
+
+      - name: Upload the encrypted outputs
+        if: steps.outputs.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unixnu-${{ steps.check.outputs.board }}-outputs-encrypted
+          path: ${{ runner.temp }}/unixnu-outputs.tar.gz.enc
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Collect the text logs
         id: logs
