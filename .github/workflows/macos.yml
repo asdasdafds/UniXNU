@@ -262,14 +262,6 @@ jobs:
           cat "$RUNNER_TEMP/seed/inputs.txt"
           (cd "$RUNNER_TEMP/seed" && grep data.dbr inputs.txt | sed 's|out-seed/||' | shasum -a 256 -c -)
           mv "$RUNNER_TEMP/seed/data.dbr" "$RUNNER_TEMP/data.dbr"
-          if [ "${{ inputs.os }}" = ios-27.0.1-24A446 ]; then
-            # Keyboard dock loop on iOS 27 (UniXNU 5b2b595): an empty offline dictation status in the seed's preferences.
-            git submodule update --init --depth 1 drivers/DarwinBoot
-            python3 scripts/seed-data-prefs.py "$RUNNER_TEMP/data.dbr" "$RUNNER_TEMP/data-prefs.dbr" \
-              com.apple.assistant.support 'Offline Dictation Status' '{}'
-            mv "$RUNNER_TEMP/data-prefs.dbr" "$RUNNER_TEMP/data.dbr"
-            shasum -a 256 "$RUNNER_TEMP/data.dbr"
-          fi
 
       - name: Restore the XNU build tree
         id: xnu-cache
